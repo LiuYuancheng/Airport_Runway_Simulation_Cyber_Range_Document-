@@ -1,4 +1,4 @@
-# Aviation Runway System Cyber Security Case Study 02
+# Aviation Runway Cyber Range Security Case Study 02
 
 ### [ MITM Attack on PLC–HMI  IEC 60870-5-104 OT Control Channel ]
 
@@ -178,31 +178,37 @@ When a **warning** appears the operator is expected to double-check the physical
 
 ### Attack Scenario Demonstration 
 
-This section will introduce the tools, the analysis and the critical steps of the attacker's action of the whole attack scenario steps by steps. 
+In this section we walk through the attacker’s playbook step-by-step: the tools and payloads used (high-level), the packet-level analysis that informed the attack logic, and the critical actions the adversary performs from initial compromise through to the live MITM manipulation that disrupts runway operations. 
+
+Each critical step pairs the attacker’s intent with the observable technical artefacts (PCAPs, IEC-104 ASDU fields, device behavior) so defenders can understand both how the attack works and where detection opportunities exist.
 
 #### Step-T1 → T2 — Initial compromise & beaconing
 
 This demo section covers the attacker’s first two stages: 
 
-- (1) silently implanting a light-weight eavesdropper on the maintenance engineer’s laptop,
-- (2) waiting for the engineer to carry that infected endpoint into the isolated OT environment so the implant can capture PLC to victim laptop traffic.
+- (1) Silently implanting a light-weight eavesdropper on the maintenance engineer’s laptop,
+- (2) Waiting for the engineer to carry that infected endpoint into the isolated OT environment so the implant can capture PLC to victim laptop traffic.
 
 **Toolset used** : The attacker uses a red-team toolkit I developed — **Project Ninja RT Framework** (RTC2 & Trojan-Malware Cyber-Attack Simulation System). Project Ninja provides a C2 console with modular payloads that can be pushed to a target, including a small “light agent” designed for long-duration packet capture and exfiltration. The toolkit workflow is shown in the diagram below.
 
 ![](2_CaseStudy_MITM_Img/s_07.png)
+
+` Figure-05: Project Ninja RT Framework Workflow diagram, version v0.2.1 (2025)`
 
 For the detail introduction about this attack system, you can check this document: https://www.linkedin.com/pulse/project-ninja-framework-rtc2-trojan-malware-cyber-attack-liu-loihc
 
 **Infection & payload deployment**
 From the C2 web trojan control dashboard the attacker enumerates the victim laptop and selects the light agent payload (Function #9 in the console). Using the GUI, the attacker configures the capture parameters:
 
-- target NIC: `ethernet-5` (laptop local RJ45 interface the engineer will later link into the tower test RJ45 port)
-- capture duration / interval: `43,200` seconds → **12 hours** (the agent segments captures into several pcap files)
-- post-capture behavior: auto-remove the payload module after scheduled recordings finish
+- Target NIC: `ethernet-5` (laptop local RJ45 interface the engineer will later link into the tower test RJ45 port)
+- Capture duration / interval: `43,200` seconds → **12 hours** (the agent segments captures into several pcap files)
+- Post-capture behavior: auto-remove the payload module after scheduled recordings finish
 
 ![](2_CaseStudy_MITM_Img/s_08.png)
 
-After the payload is installed (Step-T1), the attacker waits for the scheduled maintenance window. On the next workday the maintenance engineer disconnects from the internet, enters the runway tower, and plugs the laptop into the isolated Blue Team Subnet-2 RJ45 test port (Step-T2). During that session the implant captures the HMI ↔ PLC traffic (takeoff/holding light tests and state reports) exactly as planned.
+` Figure-06: Attacker Active EavesDrop Victim's traffic function, version v0.2.1 (2025)`
+
+After the payload is installed (Step-T1), the attacker waits for the scheduled maintenance window. On the next workday the maintenance engineer disconnects from the internet, enters the runway tower, and plugs the laptop into the isolated Blue Team Subnet-2 RJ45 test port (Step-T2). During that session the implant captures the Victim Laptop ↔ PLC traffic (takeoff/holding light tests and state reports) exactly as planned.
 
 Once deployed, the trojan runs in a low-visibility mode and periodically attempts to beacon to the attacker’s C2 to receive commands and to exfiltrate collected pcaps when the laptop regains internet connectivity.
 
@@ -214,11 +220,15 @@ After the maintenance session ends and the engineer reconnects to the internet a
 
 ![](2_CaseStudy_MITM_Img/s_09.png)
 
+` Figure-07: Attacker Steal file from the victim laptop to C2, version v0.2.1 (2025)`
+
 After the task finished, the uploaded PCAPs appear in the C2 file store (as shown below), and the attacker downloads them from C2 to his local computer to do the offline analysis.
 
 ![](2_CaseStudy_MITM_Img/s_10.png)
 
-After got the "eavesdrop_record-07_13_09_2024.pcapng", the attacker start to analysis the packet data and find the PCAPs contained some Layer-2/3 traffic and IEC-104 frames captured while the laptop was connected to the isolated Blue-Team subnet. The key artifacts recovered during analysis included:
+` Figure-08: Attacker download the pcap file C2, version v0.2.1 (2025)`
+
+After got the traffic packet record "`eavesdrop_record-07_13_09_2024.pcapng`", the attacker start to analysis the packet data and find the PCAPs contained some Layer-2/3 traffic and IEC-104 frames captured while the laptop was connected to the isolated Blue-Team subnet. The key artifacts recovered during analysis included:
 
 - IEC-104 ASDU control frames (command requests from Laptop to PLC which also used by HMI to PLC).
 - PLC → Laptop state reports (measurement/quality points which may also sued by PLC to HMI).
@@ -230,18 +240,22 @@ After got the "eavesdrop_record-07_13_09_2024.pcapng", the attacker start to ana
 Based on the document and analysis the attack find careful packet inspection revealed several important defensive factors that limited simple attack options:
 
 - **PLC write whitelist** The PLC enforces an allowed-write policy white list to make sure only the HMI machine can send the PLC state change command to PLC to against false-command injection attack unless the attacker can bypass PLC access controls.
-- **Measurement-point persistence:** Light states are maintained in discrete measurement IOAs that are expected to be updated by the PLC logic; simply injecting a false data will reject by PLC directly.
+- **Measurement-point persistence:** Light states are maintained in discrete measurement IOAs that are expected to be updated by the PLC logic; simply injecting a false data request will be rejected by PLC directly.
 - **APCI sequence/acknowledgement counters:** IEC-104 uses Tx/Rx sequence numbers in its APCI header (send/receive indices). A naive replay of previously captured frames would fail unless these sequence counters are correctly synchronized with the live HMI↔PLC session which is nearly impossible for packet replay attack to exactly match the sequence with the old recorded packet.
 
 ![](2_CaseStudy_MITM_Img/s_11.png)
 
+` Figure-09: IEC 60870-5-104 APCI message sequence, version v0.2.1 (2025)`
+
 IEC 104 memory point change rule doc:  https://infosys.beckhoff.com/english.php?content=../content/1033/tf6500_tc3_iec60870_5_10x/984444939.html&id=
 
-Because of these constraints, the attacker concludes that neither blind false-injection nor simple replay will reliably achieve stealthy control.The only way for him is do the man in the middle attack to replace the valid data send from HMI to the PLC. 
+Because of these constraints, the attacker concludes that neither blind false-injection nor simple replay will reliably achieve stealthy control. The only way for him is do the man in the middle attack to modify the valid data send from HMI to the PLC. 
 
 From the captured traffic the attacker locates the exact ASDU elements and IOAs involved in holding-light control as shown below: 
 
 ![](2_CaseStudy_MITM_Img/s_12.png)
+
+` Figure-10: HMI to PLC IEC 60870-5-104 ASDU requset data, version v0.2.1 (2025)`
 
 - Control ASDU references PLC control index `11`.
 
@@ -253,11 +267,15 @@ The attacker also observes the readback pattern from PLC to HMI as shown below:
 
 ![](2_CaseStudy_MITM_Img/s_13.png)
 
-When a UP command is issued to change the light sate the PLC also get the sensor value then save to measurement IOA `1` transitions (OFF → ON) and later is read back by the HMI via a separate IEC-104 read/report sequence.
+` Figure-11: PLC to HMI IEC 60870-5-104 ASDU response data, version v0.2.1 (2025)`
+
+When a UP command is issued to change the light sate, the PLC also get the sensor value then save to measurement IOA `1` transitions (OFF → ON) and later is read back by the HMI via a separate IEC-104 read/report sequence.
 
 Putting the pieces together, the attacker models the feasible attack strategy: to remain covert they must **intercept and alter both directions** of the IEC-104 exchange — the HMI → PLC control ASDU (to flip the command) and the PLC → HMI measurement/report ASDU (to keep the HMI display consistent). The attacker sketches the MITM logic and required targets (ASDU RCO control field, and ASDU SPI/state report fields) in an attack assumption diagram as shown below:
 
 ![](2_CaseStudy_MITM_Img/s_14.png)
+
+` Figure-11: MITM attack assumption diagram, version v0.2.1 (2025)`
 
 
 
@@ -266,15 +284,17 @@ Putting the pieces together, the attacker models the feasible attack strategy: t
 After analyzing the captured IEC-104 traffic and identifying the exact ASDU fields and IOAs involved in holding-light control, the attacker elects to implement an **in-path modification** strategy :  the only practical way to remain covert is to sit between the HMI and PLC and alter messages in both directions. 
 
 - **HMI → PLC:** Modify the control request so an operator’s “step up / allow” becomes a “step down / hold” (or vice-versa).
-- **PLC → HMI:** reverse readback/state reports so the HMI continues to show normal states and does not raise warnings/alerts.
+- **PLC → HMI:** Reverse readback/state reports so the HMI continues to show normal states and does not raise warnings/alerts.
 
 As the Blue Team Subnet 2 is isolated from internet, rather than attempting a direct attack from the external Red-Team network, the adversary uses a **compromised third-party IoT camera** as the physical medium to achieve that in-path position.  Once connected to the same subnet as the light control HMI, the tampered camera positions itself to observe and influence HMI↔PLC flows by advertising misleading local network routing information (e.g., forged ARP mappings) so that traffic is routed redirect through the device. The attack flow diagram is shown below:
 
 ![](2_CaseStudy_MITM_Img/s_15.png)
 
-To build the MITM payload in this attack demo, we use the Ettercap which is Linux based comprehensive suite for man in the middle attack to implement the ARP spoofing and use the Ettercap filter to analysis the port 2042 traffic and do the bit replacement. For the detailed IEC104 ASDU data sequence, you can refer to this doc: https://www.linkedin.com/pulse/python-virtual-plc-simulator-iec-60870-5-104-protocol-yuancheng-liu-bov7c
+` Figure-12: MITM attack flow diagram, version v0.2.1 (2025)`
 
-The attacker wants to modify the control C_CT_TA_1 Step data if the HMI send step up [\x02] change to step down [\x01] (or vice-versa). To implement this, I built the bit Ettercap bit modification filter as shown below:
+To build the MITM payload in this attack demo, we use the Ettercap which is Linux based comprehensive suite for man in the middle attack to implement the ARP spoofing and use the Ettercap filter to analysis the port `2042` traffic and do the bit replacement. For the detailed IEC104 ASDU data sequence, you can refer to this explaination: https://www.linkedin.com/pulse/python-virtual-plc-simulator-iec-60870-5-104-protocol-yuancheng-liu-bov7c
+
+The attacker wants to modify the control `C_CT_TA_1` step data if the HMI send step up `[\x02]` change to step down `[\x01]` (or vice-versa). To implement this, I built the Ettercap bit modification filter as shown below:
 
 ```C
 if (ip.proto == TCP && ip.src = '10.10.20.11' && tcp.src == 2042 && ip.dst == '10.10.20.22') {
@@ -314,13 +334,13 @@ After finished the filter, compile the filter file to a payload `*.ef` file whic
 etterfilter arp_mitm.filter -o mitm.ef
 ```
 
-Then the attacker follow this example to package this logic malicious payload into a minimal firmware update component and integrates it into a camera image. : https://www.linkedin.com/pulse/ot-cyber-attack-workshop-case-study-06-replay-safety-surveillance-gcgxc, and add the auto run command  for ARP spoofing control with the blue team 2 subnet router IP address in the camera basic start up script: 
+Then the attacker follow this example to package this logic malicious payload into a minimal firmware update component and integrates it into a camera image. : https://www.linkedin.com/pulse/ot-cyber-attack-workshop-case-study-06-replay-safety-surveillance-gcgxc, and add the auto run command  for ARP spoofing control with the blue team 2 subnet router IP address in the camera basic firmware start up script: 
 
 ```bash
 sudo ettercap -T -q -F mitm.ef -M ARP /10.10.20.1//
 ```
 
-After finished all, the customized IoT camera is then delivered into the maintenance workflow and physically installed in the tower by the maintenance engineer who does not validate firmware or network configuration. Once active on the OT LAN, the camera begins local routing manipulation and selective ASDU substitution, acting only on narrowly defined trigger patterns (to reduce noise and lower chances of detection).
+After finished all, the customized IoT camera is delivered into the maintenance workflow and physically installed in the tower by the maintenance engineer who does not validate firmware or network configuration. Once active on the OT LAN, the camera begins local routing manipulation and selective ASDU substitution, acting only on narrowly defined trigger patterns (to reduce noise and lower chances of detection).
 
 
 
@@ -330,40 +350,45 @@ After finished all, the customized IoT camera is then delivered into the mainten
 
 This stage describes what happens **after** the tampered IoT camera is installed in the tower and the attacker’s in-path logic goes live. The narrative below contrasts the normal operator/PLC/HMI behavior with what the operator observes while the MITM is actively manipulating both command and state traffic.
 
-**Normal operation — “Take-off allow” (baseline)**
+**Normal Tower Operation — “Take-off Allow” (baseline)**
 
 When operations are normal and the runway is clear, the tower operator's plane take off control is shown below:
 
 ![](2_CaseStudy_MITM_Img/s_16.png)
+
+` Figure-13: Tower operator's plane take off control flow diagram, version v0.2.1 (2025)`
 
 - The tower operator issues the **take-off holding-light OFF** command on the HMI to allow the aircraft to commence takeoff.
 
 - The HMI sends an IEC-104 control to the PLC; the PLC switches the runway take-off holding light off at the device and reports the sensor state back to the HMI.
 - The physical simulator (or real device) shows the light OFF; the HMI runway state panel and power control indicator both reflect the OFF state; no take-off warning is shown.
 
-**Normal operation — “Take-off holding” (baseline)**
+**Normal Tower Operation — “Take-off Holding” (baseline)**
 
 When there is a reason to hold a takeoff (e.g.,  another landed aircraft has not moved in taxiway), the tower operator's plane take off holding control is shown below:
 
 ![](2_CaseStudy_MITM_Img/s_17.png)
+
+` Figure-14: Tower operator's plane take off holding control flow diagram, version v0.2.1 (2025)`
 
 - The operator activates the **take-off holding light ON** via HMI to PLC.
 - PLC change the physical world simulator's take off holding light on and the take off plane wait at the prepare area. 
 - The HMI get sensor data from PLC and updates on its runway panel with 2 red lines.
 - The HMI warning indicator area shows a take-off holding **warning** to identify a plane is waring for take off.
 
-**MITM active — how the attack alters behavior**
+**MITM Active — how the attack alters behavior**
 
 Once the malicious camera becomes an in-path device, it selectively intercepts the HMI ↔ PLC exchange and performs two coordinated actions each time an operator changes the takeoff lights. 
 
-- **Modify outgoing control command (HMI → PLC):**The MITM flips or substitutes the operator’s intended control action so the PLC receives a different command than what the operator issued (e.g., operator pressed OFF but PLC receives an ON—or vice-versa).
+- **Modify outgoing control command (HMI → PLC)** : The MITM flips or substitutes the operator’s intended control action so the PLC receives a different command than what the operator issued (e.g., operator pressed OFF but PLC receives an ON—or vice-versa).
 
-- **Forge/alter PLC readback (PLC → HMI):**
-   Immediately after the PLC’s real sensor state is (or is not) changed, the MITM modifies the PLC → HMI report so the HMI displays the **expected** value (the one the operator expects to see), preventing an alert or obvious state mismatch on the console.
+- **Forge/alter PLC readback (PLC → HMI)** : Immediately after the PLC’s real sensor state is (or is not) changed, the MITM modifies the PLC → HMI report so the HMI displays the **expected** value (the one the operator expects to see), preventing an alert or obvious state mismatch on the console.
 
 The observation will be shown below:
 
 ![](2_CaseStudy_MITM_Img/s_18.png)
+
+` Figure-15: MITM Active observation flow diagram, version v0.2.1 (2025)`
 
 - Tower Operator press the holding light off button on HMI to allow the plane1 take off.
 - The physical light remains in the opposite state to what the operator believes (e.g., operator turned it OFF but it remains ON in the real world). The aircraft at the hold point therefore does not initiate takeoff. 
@@ -377,9 +402,11 @@ Now the IoT camera's man in the mid attack has delayed the plane take off proced
 
 #### Step-T12 → T13 — Cascading operational impact and Safety escalation
 
-When the MITM Attack has successfully delayed the plane1 take of procedure to withheld the true runway state from the tower HMI, the operational effects cascade quickly from a localized equipment fault to an aviation safety event as shown below:
+When the MITM Attack has successfully delayed the plane1 take off procedure to withheld the true runway state from the tower HMI, the operational effects cascade quickly from a localized equipment fault to an aviation safety event as shown below:
 
 ![](2_CaseStudy_MITM_Img/s_19.png)
+
+` Figure-16: Plane2 cancel landing and climb up, version v0.2.1 (2025)`
 
 - An inbound aircraft (**Plane-02**) reaches final approach pattern while the departure aircraft (**Plane-01**) remains at the departure hold point because the physical take-off light was never turned off. The plane02 pilot detect the runway occupied scenario from the radar and vision.
 - The inbound pilot executes an emergency missed approach / go-around  (aborts landing and climbs back to the published holding pattern) to avoid possible collision.
@@ -389,9 +416,32 @@ After extended loitering, the inbound pilot declares a **fuel-low** condition to
 
 ![](2_CaseStudy_MITM_Img/s_20.png)
 
-**Incident Response** :  When the plane-02 report the fuel low to the tower, the operator start the  incident response procedure to confirm the current state of the runway, then guide plane or aircraft tow tractor to tow the plane in to the taxi area, then guide the plane-02 land. 
+` Figure-17: Plane2  fuel-low alarm, version v0.2.1 (2025)`
+
+Finally the  MITM attack did cascading operational impact and cause safety escalation Incident. 
+
+**Incident Response** :  When the plane-02 report the fuel low to the tower, the operator start the incident response procedure to confirm the current state of the runway, guide plane01 or aircraft tow tractor to tow the plane01 in to the taxi area, then guide the plane-02 land. 
 
 
 
 ------
 
+### Defense and Conclusion
+
+![](2_CaseStudy_MITM_Img/title.png)
+
+After demonstrated how a multi-stage Man-in-the-Middle (MITM) attack could be executed against an aviation runway light control system by exploiting misconfigurations and a compromised IoT device within a cyber range environment,  we can provide short checklist for defenders to reduce escalation risk and cut off the possible cyber attack chain:
+
+- Maintain independent redundancy for runway-state verification (secondary sensor paths, segregated camera feeds).
+- Enforce strict device onboarding and firmware verification for any device that will be connected to OT VLANs.
+- Implement rapid isolation capabilities (network access control, switch port disabling) to quickly remove suspect endpoints.
+- Create and routinely exercise manual runway control procedures so operators can safely continue operations while the technical root cause is investigated.
+
+The simulation illustrated the potential for such an attack to intercept and manipulate IEC 60870-5-104 OT protocol traffic, leading to a denial of runway light control, aircraft takeoff delays, and ultimately, a safety-critical fuel-low situation for an inbound aircraft. While the scenario relied on deliberately injected vulnerabilities for training purposes, it underscores the critical importance of robust network segmentation, rigorous supply-chain security, and comprehensive monitoring of OT control channels. Ultimately, this exercise serves as a valuable tool for training incident response teams and highlights the need for layered defenses to protect vital aviation infrastructure from emerging blended IT/OT/IoT cyber threats.
+
+
+
+
+------
+
+> last edit by LiuYuancheng (liu_yuan_cheng@hotmail.com) by 13/09/2025 if you have any problem, please send me a message. 

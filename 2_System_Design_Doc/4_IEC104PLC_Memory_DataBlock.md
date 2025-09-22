@@ -12,7 +12,7 @@ This document will introduce the 5 airport runway system IEC104 PLC's Memory Poi
 
 ### Airport Critical Infra Control PLC 
 
-- **VM Name** : Airport PLC 01
+- **VM Name** : air-ed-plc01-air
 - **PLC IP Address**: 10.107.108.5
 - **PLC type** : IEC104-PLC
 - **PLC Station Index**: 11
@@ -47,13 +47,13 @@ Auto Mode: `c104.Step.INVALID_0` , Force Power OFF :  `c104.Step.LOWER` , Force 
 | 17               | CP         | `c104.Type.C_RC_TA_1` | `c104.Step.INVALID_0` | [M]_Radar_Tower_Power           |
 |                  |            |                       |                       |                                 |
 
-#### 
+
 
 ------
 
 ### Airport Runway W-12 Light Power Control PLC 
 
-- **VM Name** : Airport PLC 02
+- **VM Name** : air-ed-plc02-air
 - **PLC IP Address**: 10.107.108.6
 - **PLC type** : IEC104-PLC
 - **PLC Station Index**: 12
@@ -88,13 +88,13 @@ Auto Mode: `c104.Step.INVALID_0` , Force Power OFF :  `c104.Step.LOWER` , Force 
 | 17               | CP         | `c104.Type.C_RC_TA_1` | `c104.Step.INVALID_0` | [W]_Taxiway01_Clearance  |
 | 18               | CP         | `c104.Type.C_RC_TA_1` | `c104.Step.INVALID_0` | [W]_Taxiway02_Clearance  |
 
-#### 
+
 
 ------
 
 ### Airport Runway E-23 Light Power Control PLC 
 
-- **VM Name** : Airport PLC 03
+- **VM Name** : air-ed-plc03-air
 - **PLC IP Address**: 10.107.108.7
 - **PLC type** : IEC104-PLC
 - **PLC Station Index**: 13
@@ -129,13 +129,13 @@ Auto Mode: `c104.Step.INVALID_0` , Force Power OFF :  `c104.Step.LOWER` , Force 
 | 17               | CP         | `c104.Type.C_RC_TA_1` | `c104.Step.INVALID_0` | [E]_Taxiway01_Clearance  |
 | 18               | CP         | `c104.Type.C_RC_TA_1` | `c104.Step.INVALID_0` | [E]_Taxiway02_Clearance  |
 
-#### 
+
 
 ------
 
 ### Airport Runway W-12 Light State Control PLC 
 
-- **VM Name** : Airport PLC 04
+- **VM Name** : air-ed-plc04-air
 - **PLC IP Address**: 10.107.108.8
 - **PLC type** : IEC104-PLC
 - **PLC Station Index**: 14
@@ -170,13 +170,13 @@ Auto Mode: `c104.Step.INVALID_0` , Force Power OFF :  `c104.Step.LOWER` , Force 
 | 17               | CP         | `c104.Type.C_RC_TA_1` | `c104.Step.INVALID_0` | [W]_Taxiway01_Clearance  |
 | 18               | CP         | `c104.Type.C_RC_TA_1` | `c104.Step.INVALID_0` | [W]_Taxiway02_Clearance  |
 
-#### 
+
 
 ------
 
 ### Airport Runway E-23 Light State Control PLC 
 
-- **VM Name** : Airport PLC 05
+- **VM Name** : air-ed-plc05-air
 - **PLC IP Address**: 10.107.108.9
 - **PLC type** : IEC104-PLC
 - **PLC Station Index**: 15

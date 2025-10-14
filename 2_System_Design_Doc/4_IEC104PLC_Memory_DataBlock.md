@@ -34,7 +34,7 @@ Power OFF : `False` , Power ON : `True`, Measurement Point Type: `MP`
 
 #### Airport CI Power Controller Memory Config
 
-Auto Mode: `c104.Step.INVALID_0` , Force Power OFF :  `c104.Step.LOWER` , Force Power ON : `c104.Step.HIGHER`, Changeable Point Type: `CP`
+Auto Mode: `c104.Step.INVALID_0` , Manual Power OFF :  `c104.Step.LOWER` , Manual  Power ON : `c104.Step.HIGHER`, Changeable Point Type: `CP`
 
 | Memory Point IOA | Point Type | Memory Point Type     | Init Val              | Physical Component ID           |
 | ---------------- | ---------- | --------------------- | --------------------- | ------------------------------- |
@@ -75,7 +75,7 @@ Power OFF : `False` , Power ON : `True`, Measurement Point Type: `MP`
 
 #### Airport Runway Light Power Controller Memory Config
 
-Auto Mode: `c104.Step.INVALID_0` , Force Power OFF :  `c104.Step.LOWER` , Force Power ON : `c104.Step.HIGHER`, Changeable Point Type: `CP`
+Auto Mode: `c104.Step.INVALID_0` , Manual  Power OFF :  `c104.Step.LOWER` , Manual  Power ON : `c104.Step.HIGHER`, Changeable Point Type: `CP`
 
 | Memory Point IOA | Point Type | Memory Point Type     | Init Val              | Physical Component ID    |
 | ---------------- | ---------- | --------------------- | --------------------- | ------------------------ |
@@ -116,7 +116,7 @@ Power OFF : `False` , Power ON : `True`, Measurement Point Type: `MP`
 
 #### Airport Runway Light Power Controller Memory Config
 
-Auto Mode: `c104.Step.INVALID_0` , Force Power OFF :  `c104.Step.LOWER` , Force Power ON : `c104.Step.HIGHER`, Changeable Point Type: `CP`
+Auto Mode: `c104.Step.INVALID_0` , Manual  Power OFF :  `c104.Step.LOWER` , Manual  Power ON : `c104.Step.HIGHER`, Changeable Point Type: `CP`
 
 | Memory Point IOA | Point Type | Memory Point Type     | Init Val              | Physical Component ID    |
 | ---------------- | ---------- | --------------------- | --------------------- | ------------------------ |
@@ -157,7 +157,7 @@ Power OFF : `False` , Power ON : `True`, Measurement Point Type: `MP`
 
 #### Airport Runway Light State Controller Memory Config
 
-Auto Mode: `c104.Step.INVALID_0` , Force Power OFF :  `c104.Step.LOWER` , Force Power ON : `c104.Step.HIGHER`, Changeable Point Type: `CP`
+Auto Mode: `c104.Step.INVALID_0` , Manual  Power OFF :  `c104.Step.LOWER` , Manual  Power ON : `c104.Step.HIGHER`, Changeable Point Type: `CP`
 
 | Memory Point IOA | Point Type | Memory Point Type     | Init Val              | Physical Component ID    |
 | ---------------- | ---------- | --------------------- | --------------------- | ------------------------ |
@@ -198,7 +198,7 @@ Power OFF : `False` , Power ON : `True`, Measurement Point Type: `MP`
 
 #### Airport Runway Light State Controller Memory Config
 
-Auto Mode: `c104.Step.INVALID_0` , Force Power OFF :  `c104.Step.LOWER` , Force Power ON : `c104.Step.HIGHER`, Changeable Point Type: `CP`
+Auto Mode: `c104.Step.INVALID_0` , Manual  Power OFF :  `c104.Step.LOWER` , Manual  Power ON : `c104.Step.HIGHER`, Changeable Point Type: `CP`
 
 | Memory Point IOA | Point Type | Memory Point Type     | Init Val              | Physical Component ID    |
 | ---------------- | ---------- | --------------------- | --------------------- | ------------------------ |

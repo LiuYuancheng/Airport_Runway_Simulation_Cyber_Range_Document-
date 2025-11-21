@@ -1,4 +1,6 @@
-# Aviation Runway Simulation System Exploit and Attack Path Introduction [Preparation]
+# Aviation Runway Cyber Range Security Case Study 01
+
+[ False Attack ]
 
 This document is the preparation file describes one possible red-team attack-path scenario against the Aviation Runway Light Simulation OT environment (Cyber Range) for authorized testing, training, and defensive research. It will show step by step about how to exploit the system then implement the False Command Injection Attack focus on the ABB AC500 PLC simulator's changeable memory IOA points.  
 

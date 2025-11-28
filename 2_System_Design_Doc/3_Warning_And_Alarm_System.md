@@ -47,19 +47,88 @@ The aviation runway simulation cyber twin system typically categorizes alerts in
 
 ------
 
-### Warning and the Alarm Trigger Function
+### Warning and Alarm Trigger Scenarios
 
-The system provides 11 types of runway warning, 18 types of runway alarm, 4 types of aircraft alert for simulating different abnormal scenarios. This section will introduce the detail of the all the warning and the alarm triggered condition. 
+The warning and alarm subsystem supports realistic simulation of operational anomalies in the cyber range environment with an abnormal scenarios detection program. If the current physical world simulator scenario doesn't match the pre-configured safety condition in the abnormal scenarios detection program, the program will raise different kind of warning and alarm. A total of **11 runway warnings**, **20 runway alarms**, and **5 aircraft alert types** are implemented to represent potential abnormal conditions that air traffic controllers (ATCOs) and maintenance teams may encounter. 
 
-
-
-
+This section describes the trigger logic for each category and the associated alert messages displayed on the physical simulation environment and HMI interfaces. for trigger logic we follow the "Chapter 6. Emergency Procedures" and "Chapter 7. Safety of Flight" in the FAA generical information guide book:  https://www.faa.gov/air_traffic/publications/atpubs/aim_html/
 
 
 
-Runway Edge Light Power Off
+#### Runway Warning Trigger Scenarios
+
+**Runway warnings** indicate conditions that require operator attention but do **not** immediately compromise runway safety or interrupt ATC operations. These scenarios usually reflect minor issues such as reduced visual aids or partial system degradation. ATCOs must report and track these warnings, ensuring they are resolved within a required timeframe, especially if not caused intentionally during operational procedures. 
+
+| Index | Warning Message (HMI / PW Simulator) | Trigger Scenario Description                                 |
+| ----- | ------------------------------------ | ------------------------------------------------------------ |
+| 1     | [!] Runway Edge Light Power Off      | Runway edge lights turned off during daytime                 |
+| 2     | [!] Caution Zone-RW12-01 Activated   | Runway 12 – West caution zone indicator active (Yellow)      |
+| 3     | [!] Caution Zone-RW12-02 Activated   | Runway 12 – Middle caution zone indicator active (Yellow)    |
+| 4     | [!] Caution Zone-RW23-01 Activated   | Runway 23 – Middle caution zone indicator active (Yellow)    |
+| 5     | [!] Caution Zone-RW23-02 Activated   | Runway 23 – East caution zone indicator active (Yellow)      |
+| 6     | [!] TW-Center-Guide Power Failure    | Taxiway centerline guidance indicator power off              |
+| 7     | [!] Beacon Twr W01 Power Failure     | NW civilian airport boundary area beacon tower power failure |
+| 8     | [!] Beacon Twr W02 Power Failure     | SW civilian airport boundary area beacon tower power failure |
+| 9     | [!] Beacon Twr E01 Power Failure     | NE civilian airport boundary area beacon tower power failure |
+| 10    | [!] Beacon Twr E02 Power Failure     | SE civilian airport boundary area beacon tower power failure |
+| 11    | [!] Takeoff Holding Light Activated  | Takeoff holding light switched on (not under takeoff operation) |
 
 
 
+#### Runway Alarm Trigger Scenarios
 
+**Runway alarms** involve severe lighting failures or system malfunction conditions that may directly affect aircraft landing or takeoff safety. When an alarm is triggered, ATCOs must immediately initiate troubleshooting checklists and, if necessary, halt runway operations.
+
+Runway 12 Alarm Events
+
+| Index | Alarm Message (HMI / PW Simulator)               | Trigger Scenario Description                                 |
+| ----- | ------------------------------------------------ | ------------------------------------------------------------ |
+| 1     | [X] Runway-12 Extend Light Power Failure !       | Runway-12 centerline extension lights power loss             |
+| 2     | [X] Runway-12 Approach Bar Power Failure !       | Runway-12 approach lighting bar power loss                   |
+| 3     | [X] Runway-12 Threshold Bar Power Failure !      | Runway-12 threshold wing bar and supplementary approach power loss |
+| 4     | [X] Runway-12 PAPI Power Failure !               | Runway-12 PAPI (Precision Approach Path Indicator) power loss |
+| 5     | [X] RW12 Zone01 Indicator Power Failure !        | Runway-12 west caution zone indicator power loss             |
+| 6     | [X] RW12 Zone02 Indicator Power Failure !        | Runway-12 middle caution zone indicator power loss           |
+| 7     | [X] RW12 Taxi Exit Indicator Power Failure !     | Runway-12 taxiway exit clearance light power loss            |
+| 8     | [X] RW12 Taxi Entrance Indicator Power Failure ! | Runway-12 taxiway entrance clearance light power loss        |
+
+Runway 23 Alarm Events
+
+| Index | Alarm Message (HMI / PW Simulator)               | Trigger Scenario Description                                 |
+| ----- | ------------------------------------------------ | ------------------------------------------------------------ |
+| 1     | [X] Runway-23 Extend Light Power Failure !       | Runway-23 centerline extension lights power loss             |
+| 2     | [X] Runway-23 Approach Bar Power Failure !       | Runway-23 approach lighting bar power loss                   |
+| 3     | [X] Runway-23 Threshold Bar Power Failure !      | Runway-23 threshold wing bar and supplementary approach lights off |
+| 4     | [X] Runway-23 PAPI Power Failure !               | Runway-23 PAPI power failure                                 |
+| 5     | [X] RW23 Zone01 Indicator Power Failure !        | Runway-23 Middle caution zone indicator failure              |
+| 6     | [X] RW23 Zone02 Indicator Power Failure !        | Runway-23 East caution zone indicator failure                |
+| 7     | [X] RW23 Taxi Exit Indicator Power Failure !     | Runway-23 Taxiway exit clearance light failure               |
+| 8     | [X] RW23 Taxi Entrance Indicator Power Failure ! | Runway-23 Taxiway entrance clearance light failure           |
+
+Airport Infrastructure Alarm Events
+
+| Index | Alarm Message (HMI / PW Simulator)        | Trigger Scenario Description                                 |
+| ----- | ----------------------------------------- | ------------------------------------------------------------ |
+| 1     | [X] Runway Edge Light Power Off !         | Runway edge lights off during **nighttime** operation        |
+| 2     | [X] Radar Antenna Power Failure !         | Airport surveillance radar power disruption                  |
+| 3     | [X] VHF Antenna Tower Power Failure !     | VHF/UHF communications antenna power failure                 |
+| 4     | [X] Tower Obstruction Indicator Failure ! | Airport Building obstruction warning lights on tower not functioning |
+
+
+
+#### Aircraft Alarm rigger Scenarios
+
+The aircraft will also report alert to the tower when they following the ATC role or the simulated pilot detect some thing abnormal, the alert message will show next to the plane. The alarm detail is shown in below table:
+
+| Index | Alarm Message Shown on physical world              | Alarm Scenario Description                                   |
+| ----- | -------------------------------------------------- | ------------------------------------------------------------ |
+| 1     | [x] Airplane Fuel Low !                            | Airplane Fuel under 12% level                                |
+| 2     | [x] Final Approach Cancel Emergency Climbing UP... | Airplane cancel final approach procedure in landing, do the emergency climbing up to holding flight pattern. |
+| 3     | [x] Airplane Front Radar Possible Collision.       | Airplane front radar detect other plane in 10min range in same flight pattern |
+| 4     | [x] Detect Landing Procedure Takeoff Postponing... | Airplane moving from taxi way to take off prepare area and detect other plane is doing the final approach process. |
+| 5     | [x] VHF instruction conflict !                     | The VHF instruction conflict with the current light state.   |
+
+
+
+------
 

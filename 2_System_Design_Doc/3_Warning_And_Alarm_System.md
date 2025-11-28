@@ -1,4 +1,4 @@
-# Design of Warning, Alarm and Fault Alert System of Aviation Cyber Range
+# Implement the Warning, Alarm and Fault Alert System of Aviation Cyber Range
 
 **Project Design Purpose** : This article will introduce the detailed design methodology and functional objectives for implementing the Warning, Alarm, and Fault Alert System within the [Mini OT Aviation CAT-II Airport Runway Lights Management Simulation System](https://www.linkedin.com/pulse/aviation-runway-lights-management-simulation-system-yuancheng-liu-5rzhc) (v_0.2.2). This subsystem plays a crucial role in supporting cyber range training focused on airport operational technology (OT) safety, reliability, and cybersecurity awareness.
 
@@ -6,7 +6,7 @@ This design document introduces the following three core development areas:
 
 - **Alert Logic and Scenario Simulation** : Detailed design of programmable conditions to trigger warnings, alarms, and fault alerts within the aviation cyber twin.
 - **User Interface Indicators and Animation Effects** : Visual representation of alarm states in both the physical world simulator and tower Human-Machine Interface (HMI), ensuring intuitive, operationally realistic feedback.
-- **PLC Setup for Automated Fault Detection** : Development of control logic that continuously monitors simulated components to detect electrical faults and initiate appropriate alert responses.
+- **PLC Setup for Fault Detection** : Development of control logic that continuously monitors simulated components to detect electrical faults and initiate appropriate alert responses.
 
 ![](img/logo_mid.png)
 
@@ -122,11 +122,108 @@ The aircraft will also report alert to the tower when they following the ATC rol
 
 | Index | Alarm Message Shown on physical world              | Alarm Scenario Description                                   |
 | ----- | -------------------------------------------------- | ------------------------------------------------------------ |
-| 1     | [x] Airplane Fuel Low !                            | Airplane Fuel under 12% level                                |
+| 1     | [x] Airplane Fuel Low !                            | Airplane Fuel reach/under 12% level                          |
 | 2     | [x] Final Approach Cancel Emergency Climbing UP... | Airplane cancel final approach procedure in landing, do the emergency climbing up to holding flight pattern. |
 | 3     | [x] Airplane Front Radar Possible Collision.       | Airplane front radar detect other plane in 10min range in same flight pattern |
 | 4     | [x] Detect Landing Procedure Takeoff Postponing... | Airplane moving from taxi way to take off prepare area and detect other plane is doing the final approach process. |
 | 5     | [x] VHF instruction conflict !                     | The VHF instruction conflict with the current light state.   |
+
+
+
+------
+
+### PLC Component Fault Alert Handling Feature
+
+To enhance the realism and operational depth of the *Mini OT Aviation Runway Light Management Cyber Twin System*, a **PLC-based component fault alert handling mechanism** has been implemented. This feature simulates the real-world electrical behavior and fault detection workflow used in airport runway lighting systems, enabling both OT engineers and cyber defenders to practice diagnosing operational faults and cyber-induced anomalies.
+
+To implement this feature, each light's PLC control includes below feature:
+
+- A motorized control breaker (for switching power on/off)
+- A current metering unit (MU)
+- A light state sensor
+- PLC changeable points (C_CR_TA_1)
+- PLC measurement points (M_SP_NA_1)
+
+The HMI continuously compare the commanded action and the PLC feedback state, If a mismatch occurs, the system triggers a component fault alert visible to the tower ATCO. The PLC–component–HMI workflow is shown in below diagram:
+
+![](3_Warning_And_Alarm_Img/s_07.png)
+
+The system follows an 8-step process to detect component failures and abnormal behaviors:
+
+**Step 01 – ATCO Initiates a Light Control Action**
+
+- The tower operator selects a light control (e.g., *turn on Takeoff Holding Light*) and confirms the action via the command confirmation dialog.
+
+**Step 02 – HMI Records Pending Control Action**
+
+- The HMI program logs the command as “pending” in its *control action record table*, awaiting verification from PLC feedback.
+
+**Step 03 – HMI Sends IEC-104 Command to PLC**
+
+- The HMI issues an IEC-104 write command to update the PLC’s changeable point (IOA) that controls the target light.
+
+**Step 04 – PLC Controls Motorized Breaker**
+
+- The PLC simulator updates the output coil, causing the motorized breaker in the physical-world simulator to switch ON/OFF and change the light’s electrical state.
+
+**Step 05 – Sensors Report Actual Light Behavior**
+
+- The current metering unit and light state sensor generate real-time physical feedback (current flow, light ON/OFF) collected by two PLC measurement points.
+
+**Step 06 – HMI Fetches PLC Feedback Data**
+
+- During the next HMI execution cycle, the HMI retrieves sensor readings, breaker status, and PLC state values through IEC-104.
+
+**Step 07 – HMI Compares Expected vs. Actual State**
+
+- The HMI compares the *pending command* with the *actual light state* and *measured electrical current*. If any mismatch is detected, a component fault alert is generated.
+
+**Step 08 – UI Displays Normal or Fault Condition**
+
+- A green indicator shows normal operation (command and electrical state match).
+- A red fault popup appears if a physical or electrical inconsistency is detected.
+
+**Fault Detection Logic Table**
+
+This comparison table illustrates how the system interprets mismatched states to identify possible component failures:
+
+| ATCO Action                        | Light Sensor Result | Current MU Value | Possible Fault Alert             |
+| ---------------------------------- | ------------------- | ---------------- | -------------------------------- |
+| Turn **ON** takeoff holding light  | Light **OFF**       | 0 A              | Light spoiled / lamp malfunction |
+| Turn **ON** takeoff holding light  | Light **OFF**       | > 0 A            | Possible short circuit           |
+| Turn **OFF** takeoff holding light | Light **ON**        | > 0 A            | Motorized breaker failure        |
+
+This logic accurately simulates real OT maintenance diagnostic processes.
+
+#### Cybersecurity Perspective: Detecting MITM and OT Manipulation Attacks
+
+As the cyber twin system is used in the cyber exercise, the component fault alert handling function can also be used for detecting the possible red team hacker's OT attacks action in the system such as MITM attack. In the cyber range exercise scenario described in  [Aviation Runway Cyber Range OT Security Case Study 02: MITM Attack on PLC-HMI IEC104 Channel](https://www.linkedin.com/pulse/aviation-runway-cyber-range-ot-security-case-study-02-yuancheng-liu-ch2cc) , if the attacker modifies the ATCO’s control command without altering the PLC’s feedback data, as shown below:
+
+![](3_Warning_And_Alarm_Img/s_08.png)
+
+If the attacker doesn't change the PLC feed back data with the value which can match the modified action he has done, then at the blue team side who are monitoring the tower HMI, then will detect the control fault alert and trace the attack action. 
+
+
+
+------
+
+### Design of Warning and Alarm UI Indicators
+
+There are 2 part of the warning and alarm visualization UI display for the system, the physical world simulator and the HMI. The logic to show the shown on them are different. For the physical world simulator, it shows the warning alert based on the current physical components' state. 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 

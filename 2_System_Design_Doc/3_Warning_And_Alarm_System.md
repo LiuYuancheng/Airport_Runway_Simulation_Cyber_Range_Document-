@@ -225,23 +225,62 @@ If the attacker doesn't change the PLC feed back data with the value which can m
 
 ### Design of Warning and Alarm UI Indicators
 
-There are 2 part of the warning and alarm visualization UI display for the system, the physical world simulator and the HMI. The logic to show the shown on them are different. For the physical world simulator, it shows the warning alert based on the current physical components' state. 
+The system includes two distinct visual interfaces for alerting the user to abnormal runway lighting conditions:
 
+- The **Physical World Simulator**, representing real-time component abnormal status in the cyber-physical twin.
 
+- The **Tower ATC HMI**, presenting validated system state and abnormal state information based on PLC feedback and authorized control operations.
 
+Although both interfaces display warning and alarm signals, their triggering logic and visual behavior differ based on the intended operational role.
 
+#### Physical World Simulator – Warning and Alarm Display
 
+The physical simulator replicates real-world behavior by directly reflecting the status of physical components. Whenever a runway device transitions into an abnormal state (e.g., loss of power, malfunction, operational inconsistency), as shown in the picture in "Runway Warning Trigger Scenarios" and "Warning and Alarm Trigger Scenarios" the system will:
 
+- Flash a warning/alarm icon near the affected component
 
+- Display a contextual message beside the malfunctioning asset
 
+- List alerts continuously through a bottom scrolling indicator for White Team situational monitoring
 
+There is also another indicators at the bottom rolling play all the warning and alarm messages for the cyber exercise white team to monitor as shown below :  
 
+![](3_Warning_And_Alarm_Img/s_10.png)
 
+In addition, selecting the **Warning & Alarm** tab in the notebook area shows a chronological log of triggered alerts, including timestamps for traceability and cybersecurity training review:
 
+![](3_Warning_And_Alarm_Img/s_11.png)
 
+This presentation gives operators a complete operational picture of the ongoing system state during cyber exercise scenarios.
+
+#### Tower ATC HMI – Warning, Alarm and Fault Alert Display
+
+Alert representation in the Tower HMI follows stricter operational logic, adhering to realistic Air Traffic Control workflows. Here, warnings and alarms are triggered only when the PLC detects a fault condition that is not intentionally commanded by the ATC operator.
+
+For example: If the runway edge lights are switched off by direct ATC instruction because of some reason, the HMI will **not** trigger a warning, even though the physical simulator shows a`[!] Runway Edge Light Power Off` warning. 
+
+This approach ensures:
+
+- **No false alarms** when actions are authorized
+- **Accurate decision support** for tower controllers
+- Clear differentiation between **system failure** and **operator intention**
+
+The HMI warning and alarm indicators are all align at the right side of the tower HMI as shown below: 
+
+![](3_Warning_And_Alarm_Img/s_12.png)
+
+All alert indicators are displayed in a vertical stack on the right side of the HMI screen. When active:
+
+- **Yellow indicators flash** for warnings
+- **Red indicators flash** for critical alarms or equipment faults
+
+If the instructor turn off the power of centerline extension lights in the physical world it will trigger the `[X] Runway Extend Light Power Failure !` alarm, it the physical world simulator it will show the red alarm sign, but as it is the control action from the tower ATC, in the tower HMI, the alarm will shown as yellow color.
+
+This consistent placement and color-coded design support rapid recognition and prioritized response in time-sensitive aviation operations.
 
 
 
 
 ------
 
+> last edit by LiuYuancheng (liu_yuan_cheng@hotmail.com) by 29/11/2025 if you have any problem, please send me a message. 

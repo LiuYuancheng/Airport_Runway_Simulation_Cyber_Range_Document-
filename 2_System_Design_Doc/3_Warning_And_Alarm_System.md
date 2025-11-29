@@ -73,13 +73,17 @@ This section describes the trigger logic for each category and the associated al
 | 10    | [!] Beacon Twr E02 Power Failure     | SE civilian airport boundary area beacon tower power failure |
 | 11    | [!] Takeoff Holding Light Activated  | Takeoff holding light switched on (not under takeoff operation) |
 
+The warning sign and message will show next to the abnormal components as shown below :
+
+![](3_Warning_And_Alarm_Img/s_04.png)
+
 
 
 #### Runway Alarm Trigger Scenarios
 
 **Runway alarms** involve severe lighting failures or system malfunction conditions that may directly affect aircraft landing or takeoff safety. When an alarm is triggered, ATCOs must immediately initiate troubleshooting checklists and, if necessary, halt runway operations.
 
-Runway 12 Alarm Events
+Runway 12 Alarm Events Table :
 
 | Index | Alarm Message (HMI / PW Simulator)               | Trigger Scenario Description                                 |
 | ----- | ------------------------------------------------ | ------------------------------------------------------------ |
@@ -92,7 +96,11 @@ Runway 12 Alarm Events
 | 7     | [X] RW12 Taxi Exit Indicator Power Failure !     | Runway-12 taxiway exit clearance light power loss            |
 | 8     | [X] RW12 Taxi Entrance Indicator Power Failure ! | Runway-12 taxiway entrance clearance light power loss        |
 
-Runway 23 Alarm Events
+The runway 12 alarm sign and message will show next to the abnormal components as shown below :
+
+![](3_Warning_And_Alarm_Img/s_05.png)
+
+Runway 23 Alarm Events Table :
 
 | Index | Alarm Message (HMI / PW Simulator)               | Trigger Scenario Description                                 |
 | ----- | ------------------------------------------------ | ------------------------------------------------------------ |
@@ -105,7 +113,11 @@ Runway 23 Alarm Events
 | 7     | [X] RW23 Taxi Exit Indicator Power Failure !     | Runway-23 Taxiway exit clearance light failure               |
 | 8     | [X] RW23 Taxi Entrance Indicator Power Failure ! | Runway-23 Taxiway entrance clearance light failure           |
 
-Airport Infrastructure Alarm Events
+The runway 12 alarm sign and message will show next to the abnormal components as shown below :
+
+![](3_Warning_And_Alarm_Img/s_06.png)
+
+Airport Infrastructure Alarm Events Table :
 
 | Index | Alarm Message (HMI / PW Simulator)        | Trigger Scenario Description                                 |
 | ----- | ----------------------------------------- | ------------------------------------------------------------ |
@@ -116,7 +128,7 @@ Airport Infrastructure Alarm Events
 
 
 
-#### Aircraft Alarm rigger Scenarios
+#### Aircraft Alarm Trigger Scenarios
 
 The aircraft will also report alert to the tower when they following the ATC role or the simulated pilot detect some thing abnormal, the alert message will show next to the plane. The alarm detail is shown in below table:
 
@@ -127,6 +139,10 @@ The aircraft will also report alert to the tower when they following the ATC rol
 | 3     | [x] Airplane Front Radar Possible Collision.       | Airplane front radar detect other plane in 10min range in same flight pattern |
 | 4     | [x] Detect Landing Procedure Takeoff Postponing... | Airplane moving from taxi way to take off prepare area and detect other plane is doing the final approach process. |
 | 5     | [x] VHF instruction conflict !                     | The VHF instruction conflict with the current light state.   |
+
+The Aircraft alarm sign and message will show on the plane as shown below :
+
+![](3_Warning_And_Alarm_Img/s_09.png)
 
 
 

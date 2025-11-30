@@ -166,9 +166,9 @@ For the 5 types of aircraft alarm message and related abnormal scenario, the det
 
 ------
 
-### PLC Component Fault Alert Handling Feature
+### PLC-HMI Fault Alert Handling Feature
 
-To enhance the realism and operational depth of the *Mini OT Aviation Runway Light Management Cyber Twin System*, a **PLC-based component fault alert handling mechanism** has been implemented. This feature simulates the real-world electrical behavior and fault detection workflow used in airport runway lighting systems, enabling both OT engineers and cyber defenders to practice diagnosing operational faults and cyber-induced anomalies.
+To enhance the realism and operational depth of the Mini OT Aviation Runway Light Management Cyber Twin System, a **PLC-based component fault alert handling mechanism** has been implemented. This feature simulates the real-world electrical behavior and fault detection workflow used in airport runway lighting systems, enabling both OT engineers and cyber defenders to practice diagnosing operational faults and cyber-induced anomalies.
 
 To implement this feature, each light's PLC control includes below feature:
 
@@ -182,6 +182,8 @@ The HMI continuously compare the commanded action and the PLC feedback state, If
 
 ![](3_Warning_And_Alarm_Img/s_07.png)
 
+` Figure-05: PLC-HMI Fault Alert Handling workflow diagram, v0.2.2 (2025)`
+
 The system follows an 8-step process to detect component failures and abnormal behaviors:
 
 **Step 01 – ATCO Initiates a Light Control Action**
@@ -190,7 +192,7 @@ The system follows an 8-step process to detect component failures and abnormal b
 
 **Step 02 – HMI Records Pending Control Action**
 
-- The HMI program logs the command as “pending” in its *control action record table*, awaiting verification from PLC feedback.
+- The HMI program logs the command as “pending” in its control action record table, awaiting verification from PLC feedback.
 
 **Step 03 – HMI Sends IEC-104 Command to PLC**
 
@@ -235,7 +237,9 @@ As the cyber twin system is used in the cyber exercise, the component fault aler
 
 ![](3_Warning_And_Alarm_Img/s_08.png)
 
-If the attacker doesn't change the PLC feed back data with the value which can match the modified action he has done, then at the blue team side who are monitoring the tower HMI, then will detect the control fault alert and trace the attack action. 
+` Figure-06: Possible MITM attack workflow diagram, v0.2.2 (2025)`
+
+If the attacker doesn't change the PLC feed back data with the correct value which can match the modified action he has done, then at the blue team side who are monitoring the tower HMI, then will detect the control fault alert and trace the attack action. 
 
 
 
@@ -261,11 +265,11 @@ The physical simulator replicates real-world behavior by directly reflecting the
 
 - List alerts continuously through a bottom scrolling indicator for White Team situational monitoring
 
-There is also another indicators at the bottom rolling play all the warning and alarm messages for the cyber exercise white team to monitor as shown below :  
+There are also another 4 different indicators at the physical world simulator's bottom area rolling play all the warning and alarm messages for the cyber exercise white team to monitor as shown below :  
 
 ![](3_Warning_And_Alarm_Img/s_10.png)
 
-In addition, selecting the **Warning & Alarm** tab in the notebook area shows a chronological log of triggered alerts, including timestamps for traceability and cybersecurity training review:
+In addition, selecting the **Warning & Alarm** tab in the notebook area shows the history log of triggered alerts, including timestamps for traceability and cybersecurity training review:
 
 ![](3_Warning_And_Alarm_Img/s_11.png)
 
@@ -279,9 +283,9 @@ For example: If the runway edge lights are switched off by direct ATC instructio
 
 This approach ensures:
 
-- **No false alarms** when actions are authorized
-- **Accurate decision support** for tower controllers
-- Clear differentiation between **system failure** and **operator intention**
+- No false alarms when actions are authorized
+- Accurate decision support for tower controllers
+- Clear differentiation between system failure and operator intention
 
 The HMI warning and alarm indicators are all align at the right side of the tower HMI as shown below: 
 
@@ -295,6 +299,16 @@ All alert indicators are displayed in a vertical stack on the right side of the 
 If the instructor turn off the power of centerline extension lights in the physical world it will trigger the `[X] Runway Extend Light Power Failure !` alarm, it the physical world simulator it will show the red alarm sign, but as it is the control action from the tower ATC, in the tower HMI, the alarm will shown as yellow color.
 
 This consistent placement and color-coded design support rapid recognition and prioritized response in time-sensitive aviation operations.
+
+
+
+------
+
+### Conclusion
+
+![](3_Warning_And_Alarm_Img/title.png)
+
+In summary, the design of the Warning, Alarm, and Fault Alert Sub-System provides a robust and operationally realistic framework for the Aviation Cyber Range. By meticulously implementing programmable alert logic, intuitive UI indicators, and a PLC-based fault detection mechanism, this subsystem successfully bridges the gap between cybersecurity exercises and physical operational technology. It is a critical enabler for training personnel to identify, diagnose, and respond to both accidental faults and malicious cyber-attacks, thereby directly enhancing the safety, reliability, and security awareness of airport OT environments.
 
 
 

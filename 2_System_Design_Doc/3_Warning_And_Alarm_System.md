@@ -1,12 +1,12 @@
-# Implement the Warning, Alarm and Fault Alert System of Aviation Cyber Range
+# Implement Warning, Alarm and Fault Alert System for Aviation Cyber Range
 
-**Project Design Purpose** : This article will introduce the detailed design methodology and functional objectives for implementing the Warning, Alarm, and Fault Alert System within the [Mini OT Aviation CAT-II Airport Runway Lights Management Simulation System](https://www.linkedin.com/pulse/aviation-runway-lights-management-simulation-system-yuancheng-liu-5rzhc) (v_0.2.2). This subsystem plays a crucial role in supporting cyber range training focused on airport operational technology (OT) safety, reliability, and cybersecurity awareness.
+**Project Design Purpose** : This article will introduce the detailed design methodology and functional objectives for implementing the Warning, Alarm, and Fault Alert Sub-System within the [Mini OT Aviation CAT-II Airport Runway Lights Management Simulation System](https://www.linkedin.com/pulse/aviation-runway-lights-management-simulation-system-yuancheng-liu-5rzhc) (version : `v_0.2.2`). This subsystem plays a crucial role in supporting cyber exercise and incident response training which  focused on airport operational technology (OT) safety, reliability, and cybersecurity awareness by using the cyber range system.
 
 This design document introduces the following three core development areas:
 
-- **Alert Logic and Scenario Simulation** : Detailed design of programmable conditions to trigger warnings, alarms, and fault alerts within the aviation cyber twin.
-- **User Interface Indicators and Animation Effects** : Visual representation of alarm states in both the physical world simulator and tower Human-Machine Interface (HMI), ensuring intuitive, operationally realistic feedback.
-- **PLC Setup for Fault Detection** : Development of control logic that continuously monitors simulated components to detect electrical faults and initiate appropriate alert responses.
+- **Alert Logic and Scenario Simulation** : Detailed design of programmable conditions to trigger warnings, alarms, and fault alerts within the aviation cyber range.
+- **User Interface Indicators and Display Effects** : Visual representation of alarm states in both the physical world simulator and tower ATC Human-Machine Interface (HMI), ensuring intuitive, operationally realistic feedback.
+- **PLC Setup for Fault Detection** : Development of control logic that continuously monitors simulated components to detect possible electrical/control faults and initiate appropriate alert responses.
 
 ![](img/logo_mid.png)
 
@@ -26,22 +26,24 @@ This design document introduces the following three core development areas:
 
 ### Introduction
 
-Modern airports rely on highly sophisticated Runway Light Warning and Fault Alert Systems to ensure safe aircraft operations during takeoff, landing, taxiing, and emergency scenarios. In real-world airport operations, runway lighting systems are essential for aircraft navigation, especially under low-visibility conditions. Any operational anomaly—whether a lighting failure, electrical disturbance, or unauthorized control action—poses significant safety risk. Therefore, runway control towers rely on comprehensive alerting mechanisms to monitor system health and guide safe decision-making.
+The modern airports rely on highly sophisticated Runway Light Warning and Fault Alert Systems to ensure safe aircrafts operations during takeoff, landing, taxiing, and emergency scenarios. In real-world airport operations, runway lighting systems are essential for aircraft navigation, especially under low-visibility conditions. Any operational anomaly—whether a lighting failure, electrical disturbance, or unauthorized control action—poses significant safety risk. Therefore, runway control towers rely on comprehensive alerting mechanisms to monitor system health and guide safe decision-making.
 
-To accurately replicate this operational environment, the aviation cyber range includes a virtualized runway lighting management platform capable of generating realistic warning and alarm scenarios for both **tower operators** and **maintenance engineers**:
+To accurately replicate this operational environment, the aviation cyber range includes a virtualized runway lights abnormal detection management module capable for generating realistic warning and alarm scenarios for both tower ATC operators and maintenance engineers:
 
 - **Warning and Alarm Simulation for Operational Control** : Tower ATC officers require timely alerts to manage aircraft traffic safely. The system simulates visual and audible alarms triggered by abnormal states, such as runway stop bar failures or reduced lighting intensity.
-- **Fault Detection and Alert Mechanism for Engineering Response** : Maintenance personnel rely on fault diagnostics to identify root causes. The simulation incorporates electrical-based failure detection—such as power loss, cable faults, and component malfunctions—to support troubleshooting exercises.
+- **Fault Detection and Alert Mechanism for Engineering Response** : Maintenance personnel rely on fault diagnostics to identify root causes. The simulation incorporates electrical-based failure detection—such as power loss and component malfunctions—to support troubleshooting exercises.
 
-The aviation runway simulation cyber twin system typically categorizes alerts into **warnings**, **alarms**, and **fault notifications**, each representing a different level of operational impact. The system provides 11 types of runway warning, 18 types of runway alarm, 4 type of aircraft alert for simulating different abnormal scenarios (As shown below). 
+The aviation runway simulation cyber twin system typically categorizes alerts into **warnings**, **alarms**, and **fault notifications**, each representing a different level of operational impact. The system provides 11 types of runway warning, 16 types of runway alarm, 4 types of infra alarm and 5 types of aircraft alert for simulating different abnormal scenarios (As shown below). 
 
 ![](3_Warning_And_Alarm_Img/s_03.png)
+
+` Figure-01: Overview of different type of warning and alarm v0.2.1 (2025)`
 
 **General Warning Notifications** indicate conditions that require ATCO attention but do not immediately compromise safety. These may include reduced brightness levels, minor degradation in lamp output, or early-stage power fluctuations.
 
 **Alarm Scenarios** are triggered when critical runway lighting elements are malfunctioning or become unavailable. Examples include loss of stop bar control, complete power off for approach lighting, or sudden blackout of runway edge lights. Alarms demand immediate corrective action and may require closing the runway until the issue is resolved.
 
-**Fault Alerts** provide detailed diagnostic information about electrical, communication, or equipment-level failures. These may include transformer faults, cable insulation breakdown or unresponsive remote control modules. Fault alerts are essential for maintenance teams to quickly isolate the defective component and restore full functionality.
+**Fault Alerts** provide detailed diagnostic information about electrical, communication, or equipment-level failures. These may include light power failure, cable insulation breakdown or unresponsive remote control modules. Fault alerts are essential for maintenance teams to quickly isolate the defective component and restore full functionality.
 
 
 
@@ -49,15 +51,23 @@ The aviation runway simulation cyber twin system typically categorizes alerts in
 
 ### Warning and Alarm Trigger Scenarios
 
-The warning and alarm subsystem supports realistic simulation of operational anomalies in the cyber range environment with an abnormal scenarios detection program. If the current physical world simulator scenario doesn't match the pre-configured safety condition in the abnormal scenarios detection program, the program will raise different kind of warning and alarm. A total of **11 runway warnings**, **20 runway alarms**, and **5 aircraft alert types** are implemented to represent potential abnormal conditions that air traffic controllers (ATCOs) and maintenance teams may encounter. 
+The warning and alarm subsystem supports realistic simulation of operational anomalies in the cyber range environment with an abnormal scenarios detection program. If the current physical world simulator scenario doesn't match the pre-configured safety condition in the abnormal scenarios detection program, the program will raise different kind of warning and alarm. A total of **11 runway warnings**, **22 runway alarms**, and **5 aircraft alert types** are implemented to represent potential abnormal conditions that air traffic controllers (ATCOs) and maintenance teams may encounter. 
 
-This section describes the trigger logic for each category and the associated alert messages displayed on the physical simulation environment and HMI interfaces. for trigger logic we follow the "Chapter 6. Emergency Procedures" and "Chapter 7. Safety of Flight" in the FAA generical information guide book:  https://www.faa.gov/air_traffic/publications/atpubs/aim_html/
+This section describes the trigger logic for each category and the associated alert messages displayed on the physical simulation environment and HMI interfaces. For the condition trigger logic we follow the "`Chapter 6. Emergency Procedures`" and "`Chapter 7. Safety of Flight`" in the FAA ATC generical information guide book:  https://www.faa.gov/air_traffic/publications/atpubs/aim_html/
 
 
 
 #### Runway Warning Trigger Scenarios
 
 **Runway warnings** indicate conditions that require operator attention but do **not** immediately compromise runway safety or interrupt ATC operations. These scenarios usually reflect minor issues such as reduced visual aids or partial system degradation. ATCOs must report and track these warnings, ensuring they are resolved within a required timeframe, especially if not caused intentionally during operational procedures. 
+
+The warning sign and message will show next to the abnormal components in the cyber range's physical world simulator as shown below :
+
+![](3_Warning_And_Alarm_Img/s_04.png)
+
+` Figure-02: Warning sign and message on physical world simulator v0.2.1 (2025)`
+
+For the message and related abnormal scenario, the detail is shown in the below table : 
 
 | Index | Warning Message (HMI / PW Simulator) | Trigger Scenario Description                                 |
 | ----- | ------------------------------------ | ------------------------------------------------------------ |
@@ -73,17 +83,21 @@ This section describes the trigger logic for each category and the associated al
 | 10    | [!] Beacon Twr E02 Power Failure     | SE civilian airport boundary area beacon tower power failure |
 | 11    | [!] Takeoff Holding Light Activated  | Takeoff holding light switched on (not under takeoff operation) |
 
-The warning sign and message will show next to the abnormal components as shown below :
-
-![](3_Warning_And_Alarm_Img/s_04.png)
-
 
 
 #### Runway Alarm Trigger Scenarios
 
-**Runway alarms** involve severe lighting failures or system malfunction conditions that may directly affect aircraft landing or takeoff safety. When an alarm is triggered, ATCOs must immediately initiate troubleshooting checklists and, if necessary, halt runway operations.
+Runway alarms involve several lighting failures or system malfunction conditions that may directly affect aircraft landing or takeoff safety. When an alarm is triggered, ATCOs must immediately initiate troubleshooting checklists and, if necessary, halt runway operations.
 
-Runway 12 Alarm Events Table :
+**Runway-12 Alarm Scenarios**
+
+The Runway-12 alarm sign and message will show next to the abnormal and caution components in the cyber range's physical world simulator as shown below :
+
+![](3_Warning_And_Alarm_Img/s_05.png)
+
+` Figure-03: Runway-12 alarm on physical world simulator v0.2.1 (2025)`
+
+For the 8 types of alarm message and related abnormal scenario, the detail is shown in the below table : 
 
 | Index | Alarm Message (HMI / PW Simulator)               | Trigger Scenario Description                                 |
 | ----- | ------------------------------------------------ | ------------------------------------------------------------ |
@@ -96,11 +110,15 @@ Runway 12 Alarm Events Table :
 | 7     | [X] RW12 Taxi Exit Indicator Power Failure !     | Runway-12 taxiway exit clearance light power loss            |
 | 8     | [X] RW12 Taxi Entrance Indicator Power Failure ! | Runway-12 taxiway entrance clearance light power loss        |
 
-The runway 12 alarm sign and message will show next to the abnormal components as shown below :
+**Runway-12 Alarm Scenarios**
 
-![](3_Warning_And_Alarm_Img/s_05.png)
+The Runway-23 alarm sign and message will show next to the abnormal and caution components in the cyber range's physical world simulator as shown below :
 
-Runway 23 Alarm Events Table :
+![](3_Warning_And_Alarm_Img/s_06.png)
+
+` Figure-03: Runway-23 alarm on physical world simulator v0.2.1 (2025)`
+
+For the 8 types of alarm message and related abnormal scenario, the detail is shown in the below table : 
 
 | Index | Alarm Message (HMI / PW Simulator)               | Trigger Scenario Description                                 |
 | ----- | ------------------------------------------------ | ------------------------------------------------------------ |
@@ -113,15 +131,13 @@ Runway 23 Alarm Events Table :
 | 7     | [X] RW23 Taxi Exit Indicator Power Failure !     | Runway-23 Taxiway exit clearance light failure               |
 | 8     | [X] RW23 Taxi Entrance Indicator Power Failure ! | Runway-23 Taxiway entrance clearance light failure           |
 
-The runway 12 alarm sign and message will show next to the abnormal components as shown below :
+**Airport Infrastructure Alarm Scenarios**
 
-![](3_Warning_And_Alarm_Img/s_06.png)
-
-Airport Infrastructure Alarm Events Table :
+For the 4 types airport infrastructure message and related abnormal scenario, the detail is shown in the below table : 
 
 | Index | Alarm Message (HMI / PW Simulator)        | Trigger Scenario Description                                 |
 | ----- | ----------------------------------------- | ------------------------------------------------------------ |
-| 1     | [X] Runway Edge Light Power Off !         | Runway edge lights off during **nighttime** operation        |
+| 1     | [X] Runway Edge Light Power Off !         | Runway edge lights off during nighttime operation            |
 | 2     | [X] Radar Antenna Power Failure !         | Airport surveillance radar power disruption                  |
 | 3     | [X] VHF Antenna Tower Power Failure !     | VHF/UHF communications antenna power failure                 |
 | 4     | [X] Tower Obstruction Indicator Failure ! | Airport Building obstruction warning lights on tower not functioning |
@@ -130,7 +146,13 @@ Airport Infrastructure Alarm Events Table :
 
 #### Aircraft Alarm Trigger Scenarios
 
-The aircraft will also report alert to the tower when they following the ATC role or the simulated pilot detect some thing abnormal, the alert message will show next to the plane. The alarm detail is shown in below table:
+The aircraft will also report alert to the airport tower when they following the ATC role or the simulated pilot detect some thing abnormal, the aircraft alarm sign and message will show on the plane and the alert message will show next to the plane.(As shown below) 
+
+![](3_Warning_And_Alarm_Img/s_09.png)
+
+` Figure-04: Aircraft alarm on physical world simulator v0.2.1 (2025)`
+
+For the 5 types of aircraft alarm message and related abnormal scenario, the detail is shown in the below table : 
 
 | Index | Alarm Message Shown on physical world              | Alarm Scenario Description                                   |
 | ----- | -------------------------------------------------- | ------------------------------------------------------------ |
@@ -139,10 +161,6 @@ The aircraft will also report alert to the tower when they following the ATC rol
 | 3     | [x] Airplane Front Radar Possible Collision.       | Airplane front radar detect other plane in 10min range in same flight pattern |
 | 4     | [x] Detect Landing Procedure Takeoff Postponing... | Airplane moving from taxi way to take off prepare area and detect other plane is doing the final approach process. |
 | 5     | [x] VHF instruction conflict !                     | The VHF instruction conflict with the current light state.   |
-
-The Aircraft alarm sign and message will show on the plane as shown below :
-
-![](3_Warning_And_Alarm_Img/s_09.png)
 
 
 

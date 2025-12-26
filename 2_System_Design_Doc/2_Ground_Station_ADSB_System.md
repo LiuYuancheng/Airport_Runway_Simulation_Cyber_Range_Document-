@@ -58,3 +58,92 @@ These implementation choices ensure that the aviation cyber range simulates not 
 
 ------
 
+### Background Knowledge of ADS-B 
+
+Automatic Dependent Surveillance–Broadcast (ADS-B) is a core surveillance technology used in modern aviation to enhance air traffic monitoring, situational awareness, and operational efficiency. Extensive documentation and learning resources are publicly available, such as the [FAA ADS-B manuals and educational materials]( https://www.faa.gov/about/office_org/headquarters_offices/avs/offices/afx/afs/afs400/afs410/ads-b), as well as [introductory videos]( https://youtu.be/F-v54MlxMIo?si=ggWBUzQIJTq8Wagq) explaining system concepts and operational use.
+
+Rather than duplicating those materials, this section focuses on summarizing the **key features of ADS-B** and clearly defining the **subset of ADS-B information and behavior simulated in the aviation cyber range**.
+
+#### ADS-B Key Feature Over View
+
+ADS-B (Automatic Dependent Surveillance–Broadcast) is modern aviation tech where aircraft use GPS to automatically broadcast their precise location, speed, and altitude, replacing or supplementing radar for Air Traffic Control (ATC) and other planes. It's "Automatic" (no pilot input), "Dependent" (on GPS), "Surveillance" (tracks aircraft), and "Broadcast" (sends data out). Key parts are ADS-B **Out** (transmitting) and ADS-B **In** (receiving traffic/weather info in the cockpit), enhancing safety, capacity, and efficiency globally. 
+
+**How ADS-B Works:**
+
+- **GPS-based:** Aircraft get precise position from satellite navigation.
+- **Broadcasts Data:** Transmits position, altitude, speed, and ID via 1090 MHz or 978 MHz frequencies.
+- **Ground & Air Reception:** Ground stations and other aircraft receive these signals.
+- **No Interrogation:** Unlike radar, it doesn't need a signal from the ground to trigger a response. 
+
+**Key Components** : 
+
+- **ADS-B Out** : Refers to the transmission of aircraft state data from the aircraft to ground stations and other aircraft. ADS-B Out is mandatory in many controlled airspaces and forms the backbone of modern air traffic surveillance.
+- **ADS-B In** : Refers to the reception of traffic and weather information by the aircraft, typically displayed in the cockpit, tower HMI to improve pilot and tower ATC officer situational awareness.
+
+**Benefits of ADS-B** : 
+
+- **Better Safety:** More accurate and frequent position updates reduce the risk of mid-air collisions.
+- **Increased Capacity:** Precise tracking allows aircraft to safely operate closer together, improving airspace utilization.
+- **Cost-Effective:** ADS-B ground infrastructure is generally less expensive to deploy and maintain than radar systems.
+- **Situational Awareness:** Pilots receive real-time traffic and weather information directly in the cockpit.
+
+#### ADS-B Data Simulated in the Aviation Cyber Range
+
+In the aviation cyber range environment, only a **selected subset of ADS-B data and behaviors** is implemented. The goal is to model essential operational information flows rather than fully replicate certified avionics systems.
+
+**Simulated ADS-B Out Data (Aircraft → Ground Station / Other Aircraft)**
+
+The following aircraft state information is broadcast by simulated aircraft:
+
+| Index | ASD-B Value Name              | Data Description                                             |
+| ----- | ----------------------------- | ------------------------------------------------------------ |
+| 0     | **Current Flight Pattern ID** | Aircraft identifier and the active flight or approach pattern. |
+| 1     | **Current ATC State**         | Operational state of the aircraft, such as: Landing, Hovering, Waiting, Taking Off, On Taxi, Enter Area, Fueling. |
+| 2     | **GNSS Position Information** | The vertical position of the aircraft relative to mean sea level, typically expressed in feet. |
+|       |                               |                                                              |
+|       |                               |                                                              |
+|       |                               |                                                              |
+
+
+
+- **Current Flight Pattern ID** : Aircraft identifier and the active flight or approach pattern.
+- **Current ATC State** : Operational state of the aircraft, such as: Landing, Hovering, Waiting, Taking Off, On Taxi, Enter Area, Fueling. 
+- **GNSS Position Information** : Latitude and longitude coordinates.
+- **Current Altitude** : The vertical position of the aircraft relative to mean sea level, typically expressed in feet.
+- **Aircraft Heading Direction** : The direction in which the aircraft’s nose is pointing, expressed in degrees relative to true north.
+- **Course Over Ground (COG)** :  The actual direction of movement of the aircraft over the ground, expressed in degrees relative to true north. 
+- **Speed Over Ground (SOG)** : 
+
+
+
+
+
+- **Current flight pattern ID** : The plane ID and the current flight ID which the plane is following. 
+- **Current ATC State** : The current plane ATC state such as ('Landing', 'Hovering', 'Waiting', 'Taking Off', 'On Taxi', 'Enter Area', 'Fueling') 
+- GPS information
+- Current Height
+- Plane head direction
+- Course over ground
+- Plane Speed over ground
+- Plane Air Speed
+- Current Fuel level : Current fuel capacity and percentage
+
+As show in the **ADS-B in**  section, the ADS-B data I try to implement for the ground station to send to the plane are : 
+
+Airport ACARS Info:
+
+- Airport ID
+- Runway Approach GPS Location
+- Current traffic ATC State 
+
+Airport weather ACARS info: 
+
+- Surface Wind: Reported as direction (true north degrees) and speed (typically in knots, sometimes meters per second). Reports also include wind gusts (rapid fluctuations of 10+ knots) and directional variation.
+- Horizontal Visibility: Measured in statute miles (United States) or meters (international), representing the greatest horizontal distance at which objects are identifiable.
+- Runway Visual Range (RVR): An instrument-derived value representing the horizontal distance a pilot can see down the runway, typically reported when visibility drops below 1 mile or 1,500 meters.
+- Sky Condition (Clouds): Includes cloud cover amount (FEW, SCT, BKN, OVC) and the height of the cloud base in hundreds of feet above ground level (AGL).
+- Air Temperature: Reported in whole degrees Celsius.
+- Altimeter Setting (Pressure): Current barometric pressure at the station, used by pilots to calibrate aircraft altimeters. It is measured in inches of mercury (Hg) or hectopascals (hPa). 
+- Precipitation: Rain (RA), Drizzle (DZ), Snow (SN), Snow Grains (SG), Ice Pellets (PL), Ice Crystals (IC), and Hail (GR).
+- Obscurations: Fog (FG), Mist (BR), Haze (HZ), Smoke (FU), Volcanic Ash (VA), and Dust (DU).
+

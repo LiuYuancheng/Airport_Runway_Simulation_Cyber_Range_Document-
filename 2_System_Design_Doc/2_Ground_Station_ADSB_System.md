@@ -95,55 +95,49 @@ In the aviation cyber range environment, only a **selected subset of ADS-B data 
 
 The following aircraft state information is broadcast by simulated aircraft:
 
-| Index | ASD-B Value Name              | Data Description                                             |
-| ----- | ----------------------------- | ------------------------------------------------------------ |
-| 0     | **Current Flight Pattern ID** | Aircraft identifier and the active flight or approach pattern. |
-| 1     | **Current ATC State**         | Operational state of the aircraft, such as: Landing, Hovering, Waiting, Taking Off, On Taxi, Enter Area, Fueling. |
-| 2     | **GNSS Position Information** | The vertical position of the aircraft relative to mean sea level, typically expressed in feet. |
-|       |                               |                                                              |
-|       |                               |                                                              |
-|       |                               |                                                              |
+| Index | ASD-B Value Name               | Data Description                                             |
+| ----- | ------------------------------ | ------------------------------------------------------------ |
+| 0     | **Current Flight Pattern ID**  | Aircraft identifier and the active flight or approach pattern. |
+| 1     | **Current ATC State**          | Operational state of the aircraft, such as: Landing, Hovering, Waiting, Taking Off, On Taxi, Enter Area, Fueling. |
+| 2     | **GNSS Position Information**  | The vertical position of the aircraft relative to mean sea level, typically expressed in feet. |
+| 3     | **Current Altitude**           | The vertical position of the aircraft relative to mean sea level, typically expressed in feet. |
+| 4     | **Aircraft Heading Direction** | The direction in which the aircraft’s nose is pointing, expressed in degrees relative to true north. |
+| 5     | **Course Over Ground (COG)**   | The actual direction of movement of the aircraft over the ground, expressed in degrees relative to true north. |
+| 6     | **Speed Over Ground (SOG)**    | The horizontal speed of the aircraft relative to the ground, typically expressed in knots. |
+| 7     | **Airspeed**                   | The speed of the aircraft relative to the surrounding air mass. |
+| 8     | **Fuel State**                 | The remaining fuel quantity of the aircraft, expressed as current fuel capacity and percentage of total fuel remaining |
+
+**Simulated ADS-B In / ACARS-Like Data**
+
+*(Ground Station → Aircraft)*
+
+The ground station aggregates airport operational and environmental data and broadcasts it to nearby aircraft, conceptually similar to ADS-B In and ACARS information services.
+
+**Airport Operational Information**
+
+| Index | ASD-B Value Name                              | Data Description                                             |
+| ----- | --------------------------------------------- | ------------------------------------------------------------ |
+| 0     | **Airport Identifier**                        | A unique airport code (e.g., ICAO-style identifier) used to associate the broadcast information with a specific airport and airspace. |
+| 1     | **Runway Approach GPS Location**              | The geographic coordinates defining runway approach points or thresholds. |
+| 2     | **Current Traffic and ATC Operational State** | A summarized representation of airport traffic conditions and ATC status. |
+
+**Airport Weather Information**
+
+Airport weather data is provided as part of the ground station broadcast to support flight safety and operational planning:
+
+| Index | ASD-B Value Name                 | Data Description                                             |
+| ----- | -------------------------------- | ------------------------------------------------------------ |
+| 0     | **Surface Wind**                 | Reported as direction (true north degrees) and speed (typically in knots, sometimes meters per second). Reports also include wind gusts (rapid fluctuations of 10+ knots) and directional variation. |
+| 1     | **Horizontal Visibility**        | Measured in statute miles (United States) or meters (international), representing the greatest horizontal distance at which objects are identifiable. |
+| 2     | **Runway Visual Range (RVR)**    | An instrument-derived value representing the horizontal distance a pilot can see down the runway, typically reported when visibility drops below 1 mile or 1,500 meters. |
+| 3     | **Sky Condition (Clouds)**       | Includes cloud cover amount (FEW, SCT, BKN, OVC) and the height of the cloud base in hundreds of feet above ground level (AGL). |
+| 4     | **Air Temperature**              | Reported in whole degrees Celsius.                           |
+| 5     | **Altimeter Setting (Pressure)** | Current barometric pressure at the station, used by pilots to calibrate aircraft altimeters. It is measured in inches of mercury (Hg) or hectopascals (hPa). |
+| 6     | **Precipitation**                | Rain (RA), Drizzle (DZ), Snow (SN), Snow Grains (SG), Ice Pellets (PL), Ice Crystals (IC), and Hail (GR). |
+| 7     | **Obscurations**                 | Fog (FG), Mist (BR), Haze (HZ), Smoke (FU), Volcanic Ash (VA), and Dust (DU). |
 
 
 
-- **Current Flight Pattern ID** : Aircraft identifier and the active flight or approach pattern.
-- **Current ATC State** : Operational state of the aircraft, such as: Landing, Hovering, Waiting, Taking Off, On Taxi, Enter Area, Fueling. 
-- **GNSS Position Information** : Latitude and longitude coordinates.
-- **Current Altitude** : The vertical position of the aircraft relative to mean sea level, typically expressed in feet.
-- **Aircraft Heading Direction** : The direction in which the aircraft’s nose is pointing, expressed in degrees relative to true north.
-- **Course Over Ground (COG)** :  The actual direction of movement of the aircraft over the ground, expressed in degrees relative to true north. 
-- **Speed Over Ground (SOG)** : 
+------
 
-
-
-
-
-- **Current flight pattern ID** : The plane ID and the current flight ID which the plane is following. 
-- **Current ATC State** : The current plane ATC state such as ('Landing', 'Hovering', 'Waiting', 'Taking Off', 'On Taxi', 'Enter Area', 'Fueling') 
-- GPS information
-- Current Height
-- Plane head direction
-- Course over ground
-- Plane Speed over ground
-- Plane Air Speed
-- Current Fuel level : Current fuel capacity and percentage
-
-As show in the **ADS-B in**  section, the ADS-B data I try to implement for the ground station to send to the plane are : 
-
-Airport ACARS Info:
-
-- Airport ID
-- Runway Approach GPS Location
-- Current traffic ATC State 
-
-Airport weather ACARS info: 
-
-- Surface Wind: Reported as direction (true north degrees) and speed (typically in knots, sometimes meters per second). Reports also include wind gusts (rapid fluctuations of 10+ knots) and directional variation.
-- Horizontal Visibility: Measured in statute miles (United States) or meters (international), representing the greatest horizontal distance at which objects are identifiable.
-- Runway Visual Range (RVR): An instrument-derived value representing the horizontal distance a pilot can see down the runway, typically reported when visibility drops below 1 mile or 1,500 meters.
-- Sky Condition (Clouds): Includes cloud cover amount (FEW, SCT, BKN, OVC) and the height of the cloud base in hundreds of feet above ground level (AGL).
-- Air Temperature: Reported in whole degrees Celsius.
-- Altimeter Setting (Pressure): Current barometric pressure at the station, used by pilots to calibrate aircraft altimeters. It is measured in inches of mercury (Hg) or hectopascals (hPa). 
-- Precipitation: Rain (RA), Drizzle (DZ), Snow (SN), Snow Grains (SG), Ice Pellets (PL), Ice Crystals (IC), and Hail (GR).
-- Obscurations: Fog (FG), Mist (BR), Haze (HZ), Smoke (FU), Volcanic Ash (VA), and Dust (DU).
-
+### Ground Station ADS-B Controller Design

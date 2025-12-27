@@ -60,7 +60,9 @@ These implementation choices ensure that the aviation cyber range simulates not 
 
 ### Background Knowledge of ADS-B 
 
-Automatic Dependent Surveillance–Broadcast (ADS-B) is a core surveillance technology used in modern aviation to enhance air traffic monitoring, situational awareness, and operational efficiency. Extensive documentation and learning resources are publicly available, such as the [FAA ADS-B manuals and educational materials]( https://www.faa.gov/about/office_org/headquarters_offices/avs/offices/afx/afs/afs400/afs410/ads-b), as well as [introductory videos]( https://youtu.be/F-v54MlxMIo?si=ggWBUzQIJTq8Wagq) explaining system concepts and operational use.
+Automatic Dependent Surveillance–Broadcast (ADS-B) is a core surveillance technology used in modern aviation to enhance air traffic monitoring, situational awareness, and operational efficiency. Extensive documentation and learning resources are publicly available, such as the [FAA ADS-B manuals and educational materials]( https://www.faa.gov/about/office_org/headquarters_offices/avs/offices/afx/afs/afs400/afs410/ads-b), as well as [introductory videos]( https://youtu.be/F-v54MlxMIo?si=ggWBUzQIJTq8Wagq) explaining system concepts and operational use. The main connection diagram is shown below:
+
+![](2_Ground_Station_ADSB_System/s_06.png)
 
 Rather than duplicating those materials, this section focuses on summarizing the **key features of ADS-B** and clearly defining the **subset of ADS-B information and behavior simulated in the aviation cyber range**.
 
@@ -141,3 +143,129 @@ Airport weather data is provided as part of the ground station broadcast to supp
 ------
 
 ### Ground Station ADS-B Controller Design
+
+The Ground Station ADS-B Controller is the central coordination component of the aviation cyber range, responsible for integrating airspace and ground aircraft surveillance data, airport operational status, and environmental sensor information. It bridges the physical-world simulation layer, the ADS-B communication layer, and the tower ATC HMI, enabling realistic air–ground information exchange while remaining suitable for digital experimentation and cybersecurity analysis.
+
+The figure below shows the end-to-end workflow of the simulated ground station ADS-B system, highlighting both **ADS-B Out (aircraft surveillance)** and **ADS-B In (airport information broadcast)** data paths.
+
+![](2_Ground_Station_ADSB_System/s_08.png)
+
+The ground station ADS-B system in the cyber range consists of four main modules, each representing a distinct functional domain commonly found in real-world airport infrastructure.
+
+#### Google Weather Information Fetcher Module
+
+This module periodically connects to the Google Weather service to retrieve real-time meteorological data based on the airport’s configured geographic location (city). The fetched data serves as the external environmental input for the cyber range and is forwarded to the aviation physical world simulator for sensor-level abstraction.
+
+#### Aviation Physical World Simulator
+
+The physical world simulator emulates the airport environment and surrounding airspace, including:
+
+- Simulated aircraft generating ADS-B Out messages
+- Ground ADS-B antenna for message reception and broadcast
+- Airport traffic tracker
+- Wind sensors
+- Airspace weather condition tracker
+- Weather radar and weather metering units
+
+This module converts external weather data and aircraft state changes into sensor-like readings, providing realistic inputs to the ADS-B controller without relying on physical hardware.
+
+#### Ground Station ADS-B Controller (PLC)
+
+The Ground Station ADS-B Controller represents the OT control logic layer of the system. It is implemented using the Python IEC 62541 OPC-UA-TCP Virtual PLC Simulator framework : https://www.linkedin.com/pulse/python-virtual-plc-simulator-iec-62541-opc-ua-tcp-protocol-liu-pm1pc, The controller performs the following core functions:
+
+- Receives aircraft ADS-B–derived information from the physical world simulator
+- Collects and processes weather sensor and radar data
+- Converts operational and environmental data into ADS-B / ACARS-style information
+- Synchronizes all data into a structured **OPC UA address space**
+- Publishes real-time information to the tower ATC HMI
+- Sends airport ADS-B information back to the ADS-B antenna for broadcast
+
+#### Airport Tower HMI ATC ADS-B Display Panel
+
+The Airport Tower ATC HMI retrieves all ADS-B and weather information from the ADS-B controller via **OPC UA**. After decoding and formatting the data, the HMI presents information across three primary display panels:
+
+- **Radar Display Panel** – Visualizes all aircraft currently within the controlled airspace
+- **Aircraft ADS-B Information Panels** – Displays detailed ADS-B data for each aircraft
+- **Airport Weather ADS-B Panel** – Shows weather and environmental conditions within the airport’s Class B area
+
+
+
+------
+
+### Ground Station ADS-B System Workflow 
+
+The detailed system work flow is marked as different steps in the below diagram: 
+
+![](2_Ground_Station_ADSB_System/s_07.png)
+
+#### Ground Station ADS-B Out Workflow
+
+(Aircraft → Ground Station → ATC HMI)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+#### Ground Station ADS-B Out Workflow 
+
+As marked in the workflow diagram, the simulated  Ground Station **ADS-B Out** Workflow includes the step 01 to step 01 - step04
+
+**Step 01 Generate Plane ADS-B Info**
+
+- The Aviation Physical world Simulator will generate the related ADS-B information based on the plane current condition () in the Physical world Simulator as shown in the previous Simulated ADS-B Out Data (Aircraft → Ground Station / Other Aircraft) section. 
+
+**Step 02 ADS-B Data convert** 
+
+- The generated ADS-B out message will send to the ADS-B antenna and pre-process by the airport traffic tacker, then covert to the related **ACARS** (Aircraft Communications Addressing and Reporting System) message format then send to the ADS-B Controller to store. This part uses UDP to simulate the related communication link protocol. 
+
+**Step 03 Save the data** 
+
+- The convert data will be saved in the related ADS-B controller (OPC-UA-TCP PLC) 's related memory address then synchronized with the PLC's Unified Architecture data structure. 
+
+**Step 04 Show the ADS-B on ATC HMI**
+
+- The tower ATC HMI will fetch all the plane ADS-B data via OPC-UA, covert to human readable format and display them on the ATC radar panel and different plane's ADS-B information panels. 
+
+#### Ground Station ADS-B In Workflow 
+
+As marked in the workflow diagram, the simulated  Ground Station **ADS-B in** Workflow includes the step 05 to step 11: 
+
+**Step 05 Fetch the real time weather info**
+
+- The real time weather information fetcher will connect to the google weather service to fetch the weather information based on the airport city location setup then send the the physical world simulator via UDP. 
+
+**Step 06 Assign information to weather sensors**
+
+- When the physical world simulator get the real weather information, it will process and split the data to the ASD-B Value in the Airport Weather Information introduced in the previous section then assign the value to different weather sensors and radar in the physical world to simulate the sensor's reading. 
+
+**Step 07 Save and store the data** 
+
+- The Controller will fetch the weather reading from different simulated sensor then convert to the related OPC-UA formate then save in to the ADS-B controller and synchronize with the PLC Unified Architecture data structure. 
+
+**Step 04 Show the ADS-B on ATC HMI**
+
+- The tower ATC HMI will fetch all the airport weather ADS-B data via OPC-UA, covert to human readable format and display them on HMI's weather ADS-B information panels. 
+
+**Step 09 Data Convert and combination** 
+
+- The controller will combine all the Airport weather ADS-B information it stored and  the Airport Operational Information it got to the **ACARS** format then save it into the Airport ADS-B info parameter in the controller for broadcasting. 
+
+**Step 10 Send the ADS-B to Antenna**
+
+- The controller will send the Airport ADS-B info to the airport ADS-B antenna in the physical world simulator via UDP for broadcast to the Plane in the Class-B area. 
+
+**Step 11 Broad cast the ADS-B to Planes**
+
+- The physical world simulator will simulate the ADS-B broadcast procedure and the simulated plane will received the data as shown in their own ADS-B plot display.

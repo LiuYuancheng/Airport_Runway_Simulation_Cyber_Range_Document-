@@ -24,6 +24,25 @@ This article is organized into three main sections:
 
 [TOC]
 
+- [Implement Ground Station ADS-B Controller Function for Aviation Cyber Range](#implement-ground-station-ads-b-controller-function-for-aviation-cyber-range)
+    + [Project Introduction](#project-introduction)
+      - [Technical Implementation Introduction](#technical-implementation-introduction)
+    + [Background Knowledge of ADS-B](#background-knowledge-of-ads-b)
+      - [ADS-B Key Feature Over View](#ads-b-key-feature-over-view)
+      - [ADS-B Data Simulated in the Aviation Cyber Range](#ads-b-data-simulated-in-the-aviation-cyber-range)
+    + [Ground Station ADS-B Controller Design](#ground-station-ads-b-controller-design)
+      - [Google Weather Info Fetcher Module](#google-weather-info-fetcher-module)
+      - [Aviation Physical World Simulator](#aviation-physical-world-simulator)
+      - [Ground Station ADS-B Controller (PLC)](#ground-station-ads-b-controller--plc-)
+      - [Airport Tower HMI ADS-B Display Panels](#airport-tower-hmi-ads-b-display-panels)
+    + [Ground Station ADS-B System Workflow](#ground-station-ads-b-system-workflow)
+      - [Ground Station ADS-B Out Workflow](#ground-station-ads-b-out-workflow)
+      - [Ground Station ADS-B In Workflow](#ground-station-ads-b-in-workflow)
+    + [User Interface Display of ADS-B Information](#user-interface-display-of-ads-b-information)
+      - [Physical World Simulator ADS-B Display](#physical-world-simulator-ads-b-display)
+      - [Tower ATC HMI ADS-B Information Display](#tower-atc-hmi-ads-b-information-display)
+    + [Conclusion and Reference](#conclusion-and-reference)
+
 ------
 
 ### Project Introduction
@@ -299,11 +318,17 @@ The Airport Weather ADS-B Display Panel shows processed airport weather and oper
 
 ### Conclusion and Reference 
 
+![](2_Ground_Station_ADSB_System/title.png)
 
+In summary, this project successfully implements a functional simulation of a Ground Station ADS-B Controller within an aviation cyber range environment. By modeling the core data acquisition, processing, and broadcast logic—and integrating it with a physical world simulator and a tower ATC HMI via OPC UA—the system provides a realistic yet distilled platform for understanding ADS-B workflows. This implementation offers a valuable foundation for conducting hands-on Operational Technology (OT) security training, system behavior analysis, and cybersecurity experimentation focused on modern aviation surveillance and communication systems.
 
+**Reference**: 
 
-
-
+- https://www.faa.gov/about/office_org/headquarters_offices/avs/offices/afx/afs/afs400/afs410/ads-b
+- https://www.sportys.com/blog/ads-b-101-what-you-need-know/?srsltid=AfmBOorXll9byFukKBcTwg5EilCH3MslsuXFGzUCiaYz9Hbk3wRUY4Kb
+- https://www.linkedin.com/pulse/aviation-runway-lights-management-simulation-system-yuancheng-liu-5rzhc/
+- https://github.com/nicespoon/retro-adsb-radar
+- https://www.linkedin.com/pulse/python-virtual-plc-simulator-iec-62541-opc-ua-tcp-protocol-liu-pm1pc
 
 
 

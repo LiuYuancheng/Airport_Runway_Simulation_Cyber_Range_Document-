@@ -54,7 +54,7 @@ In the development of [Mini OT Aviation CAT-II Airport Runway Simulation Cyber R
 ![](2_Ground_Station_ADSB_System/s_04.png)
 
 ```
-Orignal image source link : https://www.sportys.com/blog/ads-b-101-what-you-need-know/?srsltid=AfmBOorXll9byFukKBcTwg5EilCH3MslsuXFGzUCiaYz9Hbk3wRUY4Kb
+Original  image source link : https://www.sportys.com/blog/ads-b-101-what-you-need-know/?srsltid=AfmBOorXll9byFukKBcTwg5EilCH3MslsuXFGzUCiaYz9Hbk3wRUY4Kb
 ```
 
 The simulated ground station automatically receives ADS-B messages broadcast by cyber range's aircraft simulator operating in the airport’s surrounding airspace. These data are decoded and processed by the ground station controller to extract mission-critical surveillance information/message. Then this data will be visualized on a airport tower ATC Human-Machine Interface (HMI) with a radar-style Air Traffic Control (ATC) display. This setup allows the cyber range users to interact with realistic air traffic flows and analyze the integrity of data exchange within a controlled, simulated environment.

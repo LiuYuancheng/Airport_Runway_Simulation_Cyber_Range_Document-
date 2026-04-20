@@ -32,40 +32,75 @@ This project is part of the accessory IT–OT sub-systems (focus more on OT doma
 
 ![](5_Surveillance_Camera_System/s_02.png)
 
-As a sub system of fully software based cyber twin , there are several problem need to solve such as: 
+Within the cyber range, the Runway Surveillance IP Camera System (SICS) acts as a key subsystem that provides real-time visual feedback of runway activities, including aircraft movement and ground operations. The system I developed will focus on the core functional components, system architecture, and data flow across OT and IT environments. By abstracting key elements such as IP cameras, video management systems, and storage services, the project provides a practical platform for: Cybersecurity training, System behavior analysis and Attack and defense simulation
 
-- How to generate the camera video source based on the simulated physical word scenario. 
-- How to make the camera looks nearly as a real one when red team attack it during the cyber exeise. 
-- How to sychcronize the time and interaction between the camera view and other components in the cyber twin.
+#### 1.1 Abstract and Background
 
-For solving some of the problem,  I develop the [Python Virtual Motion-JPEG Camera Simulator](https://www.linkedin.com/pulse/python-virtual-motion-jpeg-camera-simulation-system-yuancheng-liu-xff7c) module to implement virtual camera to full fill the special request of the cyber exercise.
+The Runway Surveillance IP Camera System (SICS) is a critical component of modern airport infrastructure, providing real-time visual monitoring to support safe and efficient airside operations. The system must deliver high levels of visibility, reliability, and coordination under both normal and adverse conditions. It enables continuous observation of runway conditions, aircraft movements, and ground activities, thereby enhancing situational awareness for operators in the Air Traffic Control (ATC) tower and airport operations centers.
 
-#### 1.1 Abstract and Background 
+A typical SICS consists of several interconnected components across both **Operational Technology (OT)** and **Information Technology (IT)** domains, including:
 
-The **Runway Surveillance IP Camera System (SICS)** is a critical component of modern airport infrastructure, providing real-time visual monitoring to support safe and efficient airside operations. The system needs to provide high levels of visibility, reliability, and coordination  to ensure safety under both normal and adverse conditions and enables continuous observation of runway conditions, aircraft movements, and ground activities, enhancing situational awareness for operators in the Air Traffic Control (ATC) tower and airport operation centers.
-
-A typical SICS consists of several interconnected components across the **Operational Technology (OT)** and **Information Technology (IT)** domains, including:
-
-- **IP Cameras (fixed, PTZ, thermal)** deployed along the runway and taxiways
-- **Communication networks** for real-time video transmission
-- **Video Management Systems (VMS)** for centralized control, visualization and analytics
+- **IP Cameras (fixed, PTZ, thermal)** deployed along runways and taxiways
+- **Communication networks** enabling real-time video transmission
+- **Video Management Systems (VMS)** for centralized control, visualization, and analytics
 - **Storage systems** for recording and playback of surveillance data
-- **Operator interfaces (HMI)** located in ATC towers or control rooms for live monitoring and decision-making
+- **Operator interfaces (HMI)** located in ATC towers or control rooms
 
-This article introduces a **virtualized implementation of SICS** within an aviation cyber range, focusing on the core functional components, system architecture, and data flow across OT and IT environments. By abstracting key elements such as IP cameras, video management systems, and storage services, the project provides a practical platform for **cybersecurity training, system analysis, and attack simulation**, while maintaining alignment with real-world operational concepts.
+#### 1.2 Problem State Identification 
 
-#### 1.2 IEC 62264 System Architecture 
+As part of a software-defined aviation cyber twin, the implementation of SICS introduces several technical challenges need to be solved:
 
-As part of the cyber range the main 5 components introduced in the the SICS background section are highlighted in the cyber twins 4 layer IEC 62264 architecture diagram as shown below:
+- **Realistic video generation** : How to generate camera video streams that accurately reflect the simulated physical world (e.g., aircraft movement, runway status).
+- **System realism under adversarial conditions** : How to ensure the virtual cameras behave similarly to real devices when subjected to red team activities (e.g., spoofing, scanning, or exploitation).
+- **Time synchronization and interaction consistency** : How to synchronize video streams and system states with other cyber twin components (e.g., runway lighting systems, control signals, and events).
+
+#### 1.3 Technical Stack State 
+
+To address these challenges, a **Python-based virtual camera module** was developed: [Python Virtual Motion-JPEG Camera Simulator](https://www.linkedin.com/pulse/python-virtual-motion-jpeg-camera-simulation-system-yuancheng-liu-xff7c). This module enables the generation of **realistic Motion-JPEG video streams** from simulated environments, allowing the virtual cameras to:
+
+- Mimic real IP camera behavior at the protocol level
+- Integrate into OT networks (blue team) and the airport cyber range physical world simulator module.
+- Support cybersecurity exercises with realistic attack surfaces with the customized vulnerability configuration.
+
+
+
+------
+
+### 2. IEC-62264 System Architecture 
+
+Within the cyber range, the SICS is mapped onto a four-layer architecture based on IEC 62264 industry system design structure standard. The five main components introduced earlier are distributed across these layers as follows diagram: 
 
 ![](5_Surveillance_Camera_System/s_03.png)
 
-[1] Fixed Cameras Video Generator : Set in the physical item level(layer0) generate the simulated video based on the plane and other components in the physical world simulator. 
+**[1] Fixed Cameras Video Generator (Layer 0 – Physical Process Level)**
 
-[2] Camera Simulator: set in the OT controller level (layer1) and connect to the OT network, covert the simulate video to Monition-JPEG stream and send to the tower Video Management Systems. 
+This component represents the physical layer of the system. It generates simulated video streams based on the state of the components in the cyber twin's physical world simulator module such as the aircraft movement and runway activities.
 
-[3] Video Management Systems:  set in the airport tower Lan(layer2) control the camera setting and collect video from different camera simulators then combine them. 
+**[2] Motion-JPEG Camera Simulator (Layer 1 – OT Control Level)**
 
-[4] Two Camera Monitor dashboard: set in the airport tower Lan(layer2), a Dashboard to show all the camera's video and analysis result in one screen for ATC officer to check. 
+Connected to the OT network, this component converts simulated video into Motion-JPEG streams and emulates the behavior of real surveillance IP cameras. It serves as the interface between the physical world simulation and airport tower room.
 
-[5] Storage systems : Set in the operation managment Zone level (layer3) with a historian data base server to record all the camera's videos a compressed files.
+**[3] Video Management System (Layer 2 – Supervisory Control Level)**
+
+Deployed within the airport tower internal LAN, the VMS is responsible for:
+
+- Managing camera configurations
+- Aggregating video streams from multiple sources
+- Providing centralized monitoring and control
+
+**[4] Camera Monitoring Dashboard (Layer 2 – Supervisory Control Level)**
+
+This dashboard provides a unified monitoring Human–Machine Interface (HMI) for ATC operators. It displays live video feeds and associated analytics, enabling real-time monitoring and decision-making.
+
+**[5] Storage System (Layer 3 – Operations Management Level)**
+
+Located in the operations management zone, this component includes a historian database server responsible for:
+
+- Recording surveillance videos.
+- Managing compressed video storage
+- Supporting playback and forensic analysis
+
+
+
+------
+

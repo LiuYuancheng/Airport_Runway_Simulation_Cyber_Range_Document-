@@ -28,11 +28,15 @@ This article is structured into three main sections:
 
 ### 1. Project Introduction
 
-This project is part of the accessory IT–OT sub-systems (focus more on OT domain) within the [Mini OT Aviation CAT-II Airport Runway Simulation Cyber Range](https://www.linkedin.com/pulse/aviation-runway-lights-management-simulation-system-yuancheng-liu-5rzhc). It aims to simulate a daytime IP camera–based visual surveillance system deployed around the main runway, supporting airport ground operations and enhancing situational awareness for Air Traffic Control (ATC) monitoring and decision-making. The Image show below shows the usage of the SICS in the cyber exercise:
+This project is part (one of the four main OT sub-system) of the accessory IT–OT sub-systems (focus more on OT domain) within the [Mini OT Aviation CAT-II Airport Runway Simulation Cyber Range](https://www.linkedin.com/pulse/aviation-runway-lights-management-simulation-system-yuancheng-liu-5rzhc) as shown in the below diagram. Within the cyber range, the Runway Surveillance IP Camera System (SICS) acts as a key subsystem that provides real-time visual feedback of runway activities, including aircraft movement and ground operations.
+
+![](5_Surveillance_Camera_System//s_01.png)
+
+It aims to simulate a daytime IP camera–based visual surveillance system deployed around the main runway, supporting airport ground operations and enhancing situational awareness for Air Traffic Control (ATC) monitoring and decision-making. The Image show below shows the usage of the SICS in the cyber exercise:
 
 ![](5_Surveillance_Camera_System/s_02.png)
 
-Within the cyber range, the Runway Surveillance IP Camera System (SICS) acts as a key subsystem that provides real-time visual feedback of runway activities, including aircraft movement and ground operations. The system I developed will focus on the core functional components, system architecture, and data flow across OT and IT environments. By abstracting key elements such as IP cameras, video management systems, and storage services, the project provides a practical platform for: Cybersecurity training, System behavior analysis and Attack and defense simulation
+The system I developed will focus on the core functional components, system architecture, and data flow across OT and IT environments. By abstracting key elements such as IP cameras, video management systems, and storage services, the project provides a practical platform for: Cybersecurity training, System behavior analysis and Attack and defense simulation
 
 #### 1.1 Abstract and Background
 
@@ -74,19 +78,18 @@ Within the cyber range, the SICS is mapped onto a four-layer architecture based 
 
 **[1] Fixed Cameras Video Generator (Layer 0 – Physical Process Level)**
 
-This component represents the physical layer of the system. It generates simulated video streams based on the state of the components in the cyber twin's physical world simulator module such as the aircraft movement and runway activities.
+This component represents the physical layer of the system. It generates simulated video streams based on the state of the components in the cyber twin's physical world simulator module such as the aircraft movement, refueling progress and some other runway activities.
 
 **[2] Motion-JPEG Camera Simulator (Layer 1 – OT Control Level)**
 
-Connected to the OT network, this component converts simulated video into Motion-JPEG streams and emulates the behavior of real surveillance IP cameras. It serves as the interface between the physical world simulation and airport tower room.
+Connected to the OT-SCADA network, this component converts simulated video signal into Motion-JPEG video streams and emulates the behavior of real IP cameras. It serves as the interface between the physical world simulation and airport tower room monitoring system.
 
 **[3] Video Management System (Layer 2 – Supervisory Control Level)**
 
-Deployed within the airport tower internal LAN, the VMS is responsible for:
+Deployed within the airport tower room internal LAN (workstation), the VMS is responsible for:
 
-- Managing camera configurations
-- Aggregating video streams from multiple sources
-- Providing centralized monitoring and control
+- Managing IP cameras' configurations and aggregating video streams from multiple sources. 
+- Providing centralized raw camera motion-JPEG stream processing, monitoring and control.
 
 **[4] Camera Monitoring Dashboard (Layer 2 – Supervisory Control Level)**
 
@@ -104,3 +107,6 @@ Located in the operations management zone, this component includes a historian d
 
 ------
 
+### 3. System Design
+
+The System

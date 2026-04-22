@@ -109,4 +109,19 @@ Located in the operations management zone, this component includes a historian d
 
 ### 3. System Design
 
-The System
+The system includes 3 different camera setup simulation modules in the runway take off area, runway landing area and the taxi way refueling area in the cyber range, one tower room surveillance dashboard module and one historian data archive module. The system workflow diagram is shown below with four main module:
+
+![](5_Surveillance_Camera_System/s_04.png)
+
+- **Physical World CAM Lens Simulators** : Track the plane position in the physical world simulator and generate the related image index information and fill in the camera simulator module.
+- **IP Camera Simulator**: 3 VM to simulate the IP camera with the local image data base to covert the current image idx to real motion-JPEG video stream. 
+- **Tower Room Camera manager module** : Periodic fetch motion-JPEG from different cameras, re-size the image display on the monitor dashboard and save the combined image in local and provide the FTP server.
+- **Historian data archive module** : Periodic use FTP client to fetch the image data from the camera monitor workstation and compressed the image based on hour and save the data in historian data base.
+
+#### 3.1 Design of Physical World CAM Lens Simulator
+
+In the physical world simulator we plant 3 camera at runway take off area, landing area and the taxi-way refueling area as shown in the below image:
+
+![](5_Surveillance_Camera_System/s_05.png)
+
+Each camera lens include a camera allocated a position in the physical world simulated (camera icon) and the lens view range (two dash line from the camera icon). 

@@ -140,3 +140,25 @@ Each camera lens include a camera allocated a position in the physical world sim
 
 The Camera Image Index Data manager is part of the data manager module which will be the interface for the communication between cyber range physical world simulator and the IP camera simulator module. The module will have one UDP server to handling multiple camera module's connection so we can setup multiple cameras to aim the same view area in the future implementation.  It will convert the convert lens frame to the image index which need to "captured" by the camera (The image are saved in the related camera VM), then user UDP to send to the related camera module. 
 
+
+
+#### 3.2 Design of the IP Camera Simulator
+
+To linked to the 3 different Cam Lens, I use the [Python_Virtual_Motion-JPEG_Camera_Simulator](https://github.com/LiuYuancheng/Python_Virtual_MotionJPEG_Camera) module to create 3 camera running on 3 different VM. Each IP Camera Simulator includes four main part: 
+
+**Physical world connector** : 
+
+Periodically connect to the physical world simulator module to fetch the current camera image index matching information. 
+
+**Image Frame Data Base** :  Each camera will have one image file data base with every frame include the plane in the camera view or not in the camera view. Each image has its index to matching with the current camera view scenario. The image data base of take off camera is used as an example shown below: 
+
+![](5_Surveillance_Camera_System/s_08.png)
+
+**Image Controller Module**: 
+
+The main controller module to take the image index and find the related frame then combine the frame to a motion-JPEG video stream. 
+
+**Flask Camera Host Module** : 
+
+A management web application that mimics Axis-style camera pages. It exposes camera configuration, stream endpoints, user controls, and logs — making the simulator usable both as a realistic test camera and as a convincing honeypot UI. 
+

@@ -162,3 +162,37 @@ The main controller module to take the image index and find the related frame th
 
 A management web application that mimics Axis-style camera pages. It exposes camera configuration, stream endpoints, user controls, and logs — making the simulator usable both as a realistic test camera and as a convincing honeypot UI. 
 
+#### 3.3 Design of Tower Room SICS Manager
+
+In the airport control room, the will be 2 main screen for the ATC operator as shown below. The 
+
+![](5_Surveillance_Camera_System/s_09.png)
+
+The Tower Room SICS Manager will have a 3 main section : 
+
+The Motion-JPEG video stream feather to get the video stream from 3 different camera and the tower HMI information panel. So the information such as radar, camera, ADS-B information, weather information, VHF record are all shown in the same dashboard with the same time stamp. 
+
+
+
+Then the "Multi-Camera View Monitor Dashboard" aggregates multiple virtual camera streams into one unified monitoring interface. It fetches MJPEG video feeds through HTTP API calls and displays them in a configurable multi-view layout. The network topology and configuration of the camera simulators and the dashboard is shown below:
+
+The display dashboard feature includes:
+
+- Configurable grid layout 2x2  for custom display setups.
+- Adjustable stream FPS and resolution for performance tuning.
+- Allows multiple dashboards to subscribe to the same camera stream
+
+The dashboard view will be saved in the record folder as one image every 0.3 second, then the SICS Manager will start a FTP server use the [Python FTP](https://github.com/LiuYuancheng/Python_FTP_Server_and_Client) module to upload the combined image to the historian data server. 
+
+
+
+#### 3.4 Design of Video Archive Server
+
+The Video Archive Server design is very simple with 2 main part:
+
+The Video Archive server will set in Operations Management Level network, it will use FTP to fetch the combined image from the dashboard server periodically, then provide the image to other service program in higher level network. 
+
+Every one hour, the combined image will be Zipped as one file and save in the historian database for archiving.  
+
+
+

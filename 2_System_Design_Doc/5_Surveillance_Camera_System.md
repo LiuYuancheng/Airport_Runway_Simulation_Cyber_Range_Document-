@@ -120,8 +120,23 @@ The system includes 3 different camera setup simulation modules in the runway ta
 
 #### 3.1 Design of Physical World CAM Lens Simulator
 
-In the physical world simulator we plant 3 camera at runway take off area, landing area and the taxi-way refueling area as shown in the below image:
+In the physical world simulator we plant 3 camera at runway take off area, landing area and the taxi-way refueling area as shown in the below image. The Physical World Camera Lens Simulator includes 3 module: Airport Planes Ground Position Tracker, Camera Lens Simulation and the Camera Image Index Data Manger. 
 
 ![](5_Surveillance_Camera_System/s_05.png)
 
-Each camera lens include a camera allocated a position in the physical world simulated (camera icon) and the lens view range (two dash line from the camera icon). 
+**3.1.1 Plane Position Tracker to View Frame**
+
+For each camera lens view range, we will add one plane tracker module, the tracker will keep monitoring the position of every plane, if plane enter the view range, based on the current plane position and the plane state (baggage loading, plane refueling), the simulated lens view will generate the related image "Frame" which matching to the current plane position and state, such as the below take off view generating example below:
+
+![](5_Surveillance_Camera_System/s_07.png)
+
+**3.1.2 Camera Lens Simulation**
+
+Each camera lens include a camera allocated a position in the physical world simulated (camera icon) and the lens view range (two dash line from the camera icon). When the user clicked the "Camera Icon", the related lens'  "simulated view" window will pop-up as shown below, we use several gif image to simulate the "real view" from the lens direction aim to the related area of the airport. 
+
+![](5_Surveillance_Camera_System/s_06.png)
+
+**3.1.3 Camera Image Index Data Manger**
+
+The Camera Image Index Data manager is part of the data manager module which will be the interface for the communication between cyber range physical world simulator and the IP camera simulator module. The module will have one UDP server to handling multiple camera module's connection so we can setup multiple cameras to aim the same view area in the future implementation.  It will convert the convert lens frame to the image index which need to "captured" by the camera (The image are saved in the related camera VM), then user UDP to send to the related camera module. 
+

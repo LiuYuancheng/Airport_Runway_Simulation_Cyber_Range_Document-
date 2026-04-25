@@ -107,92 +107,162 @@ Located in the operations management zone, this component includes a historian d
 
 ------
 
-### 3. System Design
+### 3. System Design and Workflow
 
-The system includes 3 different camera setup simulation modules in the runway take off area, runway landing area and the taxi way refueling area in the cyber range, one tower room surveillance dashboard module and one historian data archive module. The system workflow diagram is shown below with four main module:
+As shown in the previous section the implementation consists of four primary functional modules distributed across IEC 62264 layers collectively emulate a complete end-to-end video surveillance pipeline, from physical scene generation to centralized monitoring and long-term storage. The four modules includes: 
+
+- **Physical World CAM Lens Simulators** : Three camera lens view simulation modules covering the Runway takeoff area, Runway landing area and Taxiway refueling area. 
+- **IP Camera Simulator**: Three network IP camera simulation modules to fetch the video frame from the camera lens.
+- **Tower Room Camera Manager** : One tower room surveillance dashboard module to connect to the IP cameras to fetch the motion-JPEG video stream.
+- **Historian Data Archiver** : One historian data archive module running on historian DB server to linked to dashboard to archive the record.
+
+The operation of the four main functional modules is shown in the below workflow diagram:
 
 ![](5_Surveillance_Camera_System/s_04.png)
 
-- **Physical World CAM Lens Simulators** : Track the plane position in the physical world simulator and generate the related image index information and fill in the camera simulator module.
-- **IP Camera Simulator**: 3 VM to simulate the IP camera with the local image data base to covert the current image idx to real motion-JPEG video stream. 
-- **Tower Room Camera manager module** : Periodic fetch motion-JPEG from different cameras, re-size the image display on the monitor dashboard and save the combined image in local and provide the FTP server.
-- **Historian data archive module** : Periodic use FTP client to fetch the image data from the camera monitor workstation and compressed the image based on hour and save the data in historian data base.
-
 #### 3.1 Design of Physical World CAM Lens Simulator
 
-In the physical world simulator we plant 3 camera at runway take off area, landing area and the taxi-way refueling area as shown in the below image. The Physical World Camera Lens Simulator includes 3 module: Airport Planes Ground Position Tracker, Camera Lens Simulation and the Camera Image Index Data Manger. 
+The Physical World CAM Lens Simulator interfaces directly with the runway physical world simulator, translating simulated runway activity into camera-visible outputs and and is responsible for:
+
+- Tracking aircraft positions and states in real time
+- Determining camera field-of-view coverage
+- Generating image index references representing the current visual scene
+
+The Physical World Camera Lens Simulator includes 3 module: Airport Planes Ground Position Tracker, Camera Lens Simulation and the Camera Image Index Data Manger. The three camera lens position and the view range in the physical world is shown below: 
 
 ![](5_Surveillance_Camera_System/s_05.png)
 
-**3.1.1 Plane Position Tracker to View Frame**
+**3.1.1 Plane Position Tracker → View Frame Mapping**
 
-For each camera lens view range, we will add one plane tracker module, the tracker will keep monitoring the position of every plane, if plane enter the view range, based on the current plane position and the plane state (baggage loading, plane refueling), the simulated lens view will generate the related image "Frame" which matching to the current plane position and state, such as the below take off view generating example below:
+Each camera is associated with a plane position tracker that continuously monitors the aircraft position and ground movement state (e.g., taxiing, takeoff, baggage loading and refueling), the plane position-state and frame mapping implementation is shown in the below example:
 
 ![](5_Surveillance_Camera_System/s_07.png)
 
+When an aircraft enters a camera’s field of view, the system:
+
+- Determines the plane relative position, viewing angle and current state.
+- Selects the appropriate visual frame representing that scenario based on the plane relative position and state.
+
 **3.1.2 Camera Lens Simulation**
 
-Each camera lens include a camera allocated a position in the physical world simulated (camera icon) and the lens view range (two dash line from the camera icon). When the user clicked the "Camera Icon", the related lens'  "simulated view" window will pop-up as shown below, we use several gif image to simulate the "real view" from the lens direction aim to the related area of the airport. 
+Each virtual camera is defined by a fixed position within physical world simulator (camera icon) and a configurable field-of-view (two dash line from the camera icon). 
+
+The system provides a visual interface where the users can click with the camera icon on the physical map, then the simulated “lens view” window will pop-up as shown below: 
 
 ![](5_Surveillance_Camera_System/s_06.png)
 
-**3.1.3 Camera Image Index Data Manger**
+To simulate the "real view" from the lens direction aim to the related area of the airport, I pre-configured several GIFs image and the the pop-up lens window will play these GIFs based on the Plane Position Tracker's output.
 
-The Camera Image Index Data manager is part of the data manager module which will be the interface for the communication between cyber range physical world simulator and the IP camera simulator module. The module will have one UDP server to handling multiple camera module's connection so we can setup multiple cameras to aim the same view area in the future implementation.  It will convert the convert lens frame to the image index which need to "captured" by the camera (The image are saved in the related camera VM), then user UDP to send to the related camera module. 
+**3.1.3 Camera Image Index Data Manager**
+
+The Camera Image Index Data manager is part of the data manager module which will act as the communication interface between the physical simulator's camera lens and IP camera simulators:
+
+- Converts generated frames into image index identifiers for scalable to multiple cameras per scene
+- Maintains mapping between scene state and image datasets to supports future extension (e.g., multiple cameras per zone)
+- Transmits index data via UDP to camera simulators to make a lightweight communication (no raw image transfer)
 
 
 
 #### 3.2 Design of the IP Camera Simulator
 
-To linked to the 3 different Cam Lens, I use the [Python_Virtual_Motion-JPEG_Camera_Simulator](https://github.com/LiuYuancheng/Python_Virtual_MotionJPEG_Camera) module to create 3 camera running on 3 different VM. Each IP Camera Simulator includes four main part: 
+Each IP Camera Simulator is implemented using the [Python_Virtual_Motion-JPEG_Camera_Simulator](https://github.com/LiuYuancheng/Python_Virtual_MotionJPEG_Camera) module I developed. Three virtual machines simulate independent IP cameras. Each instance:
 
-**Physical world connector** : 
+- Receives image index data from the physical simulator
+- Maps indices to pre-generated image frames
+- Converts frames into **Motion-JPEG (MJPEG) video streams**
+- Exposes HTTP endpoints for real-time streaming
 
-Periodically connect to the physical world simulator module to fetch the current camera image index matching information. 
+This design allows each virtual camera to behave like a **real networked surveillance device**, including protocol-level interaction and potential attack surfaces. Each simulator consists of four core components:
 
-**Image Frame Data Base** :  Each camera will have one image file data base with every frame include the plane in the camera view or not in the camera view. Each image has its index to matching with the current camera view scenario. The image data base of take off camera is used as an example shown below: 
+**3.2.1 Physical World Connector**
+
+Periodically connects to the physical world simulator module via UDP to fetch the current camera image index matching information and maintains synchronization with real-time scene state. 
+
+**3.2.2 Image Frame Database**
+
+Each camera will have image file data base stores pre-generated image frames representing all possible camera views Includes both “empty scene” and “aircraft present” conditions.  The image data base of take off camera is used as an example shown below: 
 
 ![](5_Surveillance_Camera_System/s_08.png)
 
-**Image Controller Module**: 
+Each frame is indexed for fast lookup when used for motion-JPEG video stream generation.
 
-The main controller module to take the image index and find the related frame then combine the frame to a motion-JPEG video stream. 
+**3.2.3 Image Controller Module**
 
-**Flask Camera Host Module** : 
+The main controller module controls frame rate and streaming behavior with below two functions:
 
-A management web application that mimics Axis-style camera pages. It exposes camera configuration, stream endpoints, user controls, and logs — making the simulator usable both as a realistic test camera and as a convincing honeypot UI. 
+- Maps incoming image indices to corresponding frames
+- Assembles frames into a continuous Motion-JPEG stream
+
+**3.2.4  Flask Camera Host Module**
+
+A management web application that mimics Axis-style camera pages with below functions;
+
+- Provides a web-based management interface
+- Mimics real-world IP camera systems (e.g., Axis-style UI)
+- Exposes Live stream endpoints, Configuration settings and User authentication and logs.
+- Provide realism for cyber exercises allowing Vulnerability testing, Credential attacks and Web interface exploitation scenarios.
+
+
 
 #### 3.3 Design of Tower Room SICS Manager
 
-In the airport control room, the will be 2 main screen for the ATC operator as shown below. The 
+The Tower Room SICS Manager simulates the **operator-facing control system** within the ATC environment. This module provides below functions:
+
+- Periodically fetches MJPEG streams from all camera simulators
+- Aggregates and resizes streams into a unified **multi-camera dashboard**
+- Integrates additional contextual data (e.g., radar, ADS-B, weather)
+- Stores combined frames locally for short-term usage
+- Hosts an **FTP server** for data export to higher-level systems
+
+In the airport control room, the will be two main screens show the dashboard below:
 
 ![](5_Surveillance_Camera_System/s_09.png)
 
-The Tower Room SICS Manager will have a 3 main section : 
+**3.3.1 MJPEG Stream Fetcher**
 
-The Motion-JPEG video stream feather to get the video stream from 3 different camera and the tower HMI information panel. So the information such as radar, camera, ADS-B information, weather information, VHF record are all shown in the same dashboard with the same time stamp. 
+- Running in sub-thread periodically retrieves video streams from all camera simulators via HTTP
+- Ensures synchronization across multiple sources
 
+**3.3.2 Multi-Camera Monitor Dashboard (HMI)**
 
-
-Then the "Multi-Camera View Monitor Dashboard" aggregates multiple virtual camera streams into one unified monitoring interface. It fetches MJPEG video feeds through HTTP API calls and displays them in a configurable multi-view layout. The network topology and configuration of the camera simulators and the dashboard is shown below:
-
-The display dashboard feature includes:
+Aggregates multiple streams into a unified interface and the display dashboard feature includes:
 
 - Configurable grid layout 2x2  for custom display setups.
 - Adjustable stream FPS and resolution for performance tuning.
 - Allows multiple dashboards to subscribe to the same camera stream
 
-The dashboard view will be saved in the record folder as one image every 0.3 second, then the SICS Manager will start a FTP server use the [Python FTP](https://github.com/LiuYuancheng/Python_FTP_Server_and_Client) module to upload the combined image to the historian data server. 
+The dashboard display integrates Radar data, ADS-B information, Weather updates and VHF communication logs with a common timestamp, enabling consistent situational awareness.
 
+**3.3.3 Local Storage and FTP Service**
 
+The dashboard view (combined 2x2 grid image will) will be saved in the record folder and the SICS Manager will start a FTP server with a sub-thread with the [Python FTP](https://github.com/LiuYuancheng/Python_FTP_Server_and_Client) module, the main functions includes:
+
+- Captures combined dashboard frames at ~0.3-second intervals
+- Stores images locally for short-term access
+- Hosts an FTP server (via Python FTP module) to transfer data to the historian archive system
 
 #### 3.4 Design of Video Archive Server
 
-The Video Archive Server design is very simple with 2 main part:
+The Video Archive Server operates at the **Operations Management Level** and provides persistent storage. This module provides long-term storage and archival capabilities:
 
-The Video Archive server will set in Operations Management Level network, it will use FTP to fetch the combined image from the dashboard server periodically, then provide the image to other service program in higher level network. 
+- Periodically retrieves image data via FTP
+- Compresses data into time-based archives (e.g., hourly ZIP files)
+- Stores results in a historian database
+- Supports offline analysis and forensic investigation
 
-Every one hour, the combined image will be Zipped as one file and save in the historian database for archiving.  
+**3.4.1 Data Acquisition Function**
+
+- Uses an FTP client to periodically retrieve images from the dashboard server
+- Supports integration with higher-level analytics systems
+
+**3.4.2 Data Archival Function**
+
+- Groups images into time-based collections (e.g., hourly)
+- Compresses data into archive files (ZIP format) then Stores archives in a historian database
+
+
+
+### 4. System Usage and Configuration
 
 
 

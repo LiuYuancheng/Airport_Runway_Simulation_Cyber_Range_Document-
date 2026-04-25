@@ -264,5 +264,91 @@ The Video Archive Server operates at the **Operations Management Level** and pro
 
 ### 4. System Usage and Configuration
 
+The system network configuration in the cyber range is shown below:
 
+![](5_Surveillance_Camera_System/s_11.png)
 
+Each IP camera will have 2 NIC one connect to the green team network and one connect to the blue team network.
+
+In the landing area camera configuration file, setup the parameters as shown below: 
+
+```python
+# Camera video source parameter:
+# Simulated camera report to RW ID:
+CAM_ID:RW_CAM_1
+# Physical camera ID
+CAM_IDX:1
+CAM_FPS:2
+# Simulated camera data set parameters:
+CAM_DATA_DIR:landing
+CAM_DATA_PREFIX:landing-
+CAM_DATA_START_IDX:6
+CAM_DATA_END_IDX:53
+```
+
+In the take off area  camera configuration file, setup the parameters as shown below: 
+
+```python
+# Camera video source parameter:
+# Simulated camera report to RW ID:
+CAM_ID:RW_CAM_2
+# Physical camera ID
+CAM_IDX:2
+CAM_FPS:2
+# Simulated camera data set parameters:
+CAM_DATA_DIR:takeoff
+CAM_DATA_PREFIX:takeoff-
+CAM_DATA_START_IDX:6
+CAM_DATA_END_IDX:57
+```
+
+In the refueling area  camera configuration file, setup the parameters as shown below: 
+
+```python
+# Camera video source parameter:
+# Simulated camera report to RW ID:
+CAM_ID:RW_CAM_3
+# Physical camera ID
+CAM_IDX:3
+CAM_FPS:2
+# Simulated camera data set parameters:
+CAM_DATA_DIR:refueling
+CAM_DATA_PREFIX:refueling-
+CAM_DATA_START_IDX:2
+CAM_DATA_END_IDX:402
+```
+
+In the dashboard configuration file `cameraConfig.json` setup the blue team network IP address and the size as shown below:
+
+```json
+{
+    "LandingVirtualCam": {
+        "name": "Runway Lading Area Surveillance Camera ",
+        "url": "http://10.10.20.18:5001/cgi-bin/mjpg/",
+        "token": "myF1x3dT0k3n_LAND",
+        "size": [640,480]
+    },
+    "TakeOFFVirtualCam": {
+        "name": "Runway Takeoff Area Surveillance Camera",
+        "url": "http://10.10.20.19:5001/cgi-bin/mjpg/",
+        "token": "myF1x3dT0k3n_TAKEOFF",
+        "size": [640,480]
+    },
+    "RefuelVirtualCam": {
+        "name": "Taxiway Refueling Area Surveillance Camera",
+        "url": "http://10.10.20.20:5001/cgi-bin/mjpg/",
+        "token": "myF1x3dT0k3n_OP",
+        "size": [640,480]
+    },
+    "InformationDashboardMinitorCam": {
+        "name": "InformationDashboard Monitor Camera",
+        "url": "http://10.10.20.21:5001/cgi-bin/mjpg/",
+        "token": "myF1x3dT0k3n_PW",
+        "size": [640,480]
+    }
+}
+```
+
+Then the run the dashboard and check whether all the cameras are connected as shown below:
+
+![](5_Surveillance_Camera_System/s_12.png)

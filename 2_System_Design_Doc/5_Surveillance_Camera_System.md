@@ -24,6 +24,24 @@ This article is structured into three main sections:
 
 [TOC]
 
+- [Implement Virtual Surveillance IP Camera System (SICS) in Aviation Airport Runway Cyber Twin](#implement-virtual-surveillance-ip-camera-system--sics--in-aviation-airport-runway-cyber-twin)
+    + [1. Project Introduction](#1-project-introduction)
+      - [1.1 Abstract and Background](#11-abstract-and-background)
+      - [1.2 Problem State Identification](#12-problem-state-identification)
+      - [1.3 Technical Stack State](#13-technical-stack-state)
+    + [2. IEC-62264 System Architecture](#2-iec-62264-system-architecture)
+    + [3. System Design and Workflow](#3-system-design-and-workflow)
+      - [3.1 Design of Physical World CAM Lens Simulator](#31-design-of-physical-world-cam-lens-simulator)
+      - [3.2 Design of the IP Camera Simulator](#32-design-of-the-ip-camera-simulator)
+      - [3.3 Design of Tower Room SICS Manager](#33-design-of-tower-room-sics-manager)
+      - [3.4 Design of Video Archive Server](#34-design-of-video-archive-server)
+    + [4. System Usage and Configuration](#4-system-usage-and-configuration)
+      - [4.1 System Setup and Configuration](#41-system-setup-and-configuration)
+      - [4.2 System Execution and Usage](#42-system-execution-and-usage)
+    + [5. Conclusion and Reference](#5-conclusion-and-reference)
+      - [5.1 Conclusion](#51-conclusion)
+      - [5.2 Related Link](#52-related-link)
+
 ------
 
 ### 1. Project Introduction
@@ -409,9 +427,13 @@ Ultimately, while this system serves as a purpose-driven abstraction rather than
 
 Moving forward, the SICS provides a scalable foundation for integrating more advanced features, such as PTZ (Pan-Tilt-Zoom) controls and AI-driven video analytics, further enhancing the depth of the aviation cyber twin.
 
-#### 5.2 Reference 
+#### 5.2 Related Link
 
-
+- https://github.com/LiuYuancheng/Python_Virtual_MotionJPEG_Camera
+- https://www.linkedin.com/pulse/aviation-runway-lights-management-simulation-system-yuancheng-liu-5rzhc
+- https://www.linkedin.com/pulse/python-virtual-motion-jpeg-camera-simulation-system-yuancheng-liu-xff7c/
+- https://github.com/LiuYuancheng/Python_FTP_Server_and_Client
+- https://www.linkedin.com/pulse/pythonftpserverandclient-distributed-log-file-automated-yuancheng-liu-qrlyc/?trackingId=XQ13LmQkSZmL2%2B%2BYLYxWLQ%3D%3D
 
 
 

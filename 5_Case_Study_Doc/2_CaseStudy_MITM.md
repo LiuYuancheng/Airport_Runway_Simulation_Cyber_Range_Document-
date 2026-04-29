@@ -34,6 +34,22 @@ This case study contents following 5 sections:
 
 [TOC]
 
+- [Aviation Runway Cyber Range Security Case Study 02](#aviation-runway-cyber-range-security-case-study-02)
+    + [[ MITM Attack on PLC–HMI  IEC 60870-5-104 OT Control Channel ]](#--mitm-attack-on-plc-hmi--iec-60870-5-104-ot-control-channel--)
+    + [1. Introduction](#1-introduction)
+      - [1.1 Introduction of the Aviation Cyber Range](#11-introduction-of-the-aviation-cyber-range)
+      - [1.2 Demo System Environment Configuration](#12-demo-system-environment-configuration)
+      - [1.3 Case Study Scenario Misconfiguration Hypotheses](#13-case-study-scenario-misconfiguration-hypotheses)
+    + [2. Case Study Attack Scenario and Path](#2-case-study-attack-scenario-and-path)
+    + [3. Cyber Range Warning & Alert System](#3-cyber-range-warning---alert-system)
+    + [4. Attack Scenario Demonstration](#4-attack-scenario-demonstration)
+      - [4.1 Step-T1 → T2 — Initial compromise & beaconing](#41-step-t1---t2---initial-compromise---beaconing)
+      - [4.2 Step-T3 → T4 — Data return, analysis & attack decision](#42-step-t3---t4---data-return--analysis---attack-decision)
+      - [4.3 Step-T5 → T7 — Attack Development & Deployment](#43-step-t5---t7---attack-development---deployment)
+      - [4.4 Step-T8 → T11 — MITM Attack to Delay the Plane Take-Off](#44-step-t8---t11---mitm-attack-to-delay-the-plane-take-off)
+      - [4.5 Step-T12 → T13 — Cascading operational impact and Safety escalation](#45-step-t12---t13---cascading-operational-impact-and-safety-escalation)
+    + [5. Defense and Conclusion](#5-defense-and-conclusion)
+
 ------
 
 ### 1. Introduction
@@ -179,13 +195,13 @@ When a **warning** appears the operator is expected to double-check the physical
 
 ------
 
-### Attack Scenario Demonstration 
+### 4. Attack Scenario Demonstration 
 
 In this section we walk through the attacker’s playbook step-by-step: the tools and payloads used (high-level), the packet-level analysis that informed the attack logic, and the critical actions the adversary performs from initial compromise through to the live MITM manipulation that disrupts runway operations. 
 
 Each critical step pairs the attacker’s intent with the observable technical artefacts (PCAPs, IEC-104 ASDU fields, device behavior) so defenders can understand both how the attack works and where detection opportunities exist.
 
-#### Step-T1 → T2 — Initial compromise & beaconing
+#### 4.1 Step-T1 → T2 — Initial compromise & beaconing
 
 This demo section covers the attacker’s first two stages: 
 
@@ -217,7 +233,7 @@ Once deployed, the trojan runs in a low-visibility mode and periodically attempt
 
 
 
-#### Step-T3 → T4 — Data return, analysis & attack decision
+#### 4.2 Step-T3 → T4 — Data return, analysis & attack decision
 
 After the maintenance session ends and the engineer reconnects to the internet after he back to home, the implanted trojan beacons C2 and exfiltrates its captures when the attacker uses the built-in “02 — Steal File from Victim to C2-DB” function.(as shown below). 
 
@@ -238,7 +254,7 @@ After got the traffic packet record "`eavesdrop_record-07_13_09_2024.pcapng`", t
 - IP addressing and mapping for HMI and PLC (e.g., PLC01 = `10.10.20.11`).
 - Sequence/timing patterns and APCI counters used by the IEC-104 session.
 
-**Protocol & environment constraints discovered**
+**4.2.1 Protocol & environment constraints discovered**
 
 Based on the document and analysis the attack find careful packet inspection revealed several important defensive factors that limited simple attack options:
 
@@ -282,7 +298,7 @@ Putting the pieces together, the attacker models the feasible attack strategy: t
 
 
 
-#### Step-T5 → T7 — Attack Development & Deployment
+#### 4.3 Step-T5 → T7 — Attack Development & Deployment
 
 After analyzing the captured IEC-104 traffic and identifying the exact ASDU fields and IOAs involved in holding-light control, the attacker elects to implement an **in-path modification** strategy :  the only practical way to remain covert is to sit between the HMI and PLC and alter messages in both directions. 
 
@@ -349,7 +365,7 @@ After finished all, the customized IoT camera is delivered into the maintenance 
 
 ------
 
-#### Step-T8 → T11 — MITM Attack to Delay the Plane Take-Off 
+#### 4.4 Step-T8 → T11 — MITM Attack to Delay the Plane Take-Off 
 
 This stage describes what happens **after** the tampered IoT camera is installed in the tower and the attacker’s in-path logic goes live. The narrative below contrasts the normal operator/PLC/HMI behavior with what the operator observes while the MITM is actively manipulating both command and state traffic.
 
@@ -366,7 +382,7 @@ When operations are normal and the runway is clear, the tower operator's plane t
 - The HMI sends an IEC-104 control to the PLC; the PLC switches the runway take-off holding light off at the device and reports the sensor state back to the HMI.
 - The physical simulator (or real device) shows the light OFF; the HMI runway state panel and power control indicator both reflect the OFF state; no take-off warning is shown.
 
-**Normal Tower Operation — “Take-off Holding” (baseline)**
+**4.4.1 Normal Tower Operation — “Take-off Holding” (baseline)**
 
 When there is a reason to hold a takeoff (e.g.,  another landed aircraft has not moved in taxiway), the tower operator's plane take off holding control is shown below:
 
@@ -379,7 +395,7 @@ When there is a reason to hold a takeoff (e.g.,  another landed aircraft has not
 - The HMI get sensor data from PLC and updates on its runway panel with 2 red lines.
 - The HMI warning indicator area shows a take-off holding **warning** to identify a plane is waring for take off.
 
-**MITM Active — how the attack alters behavior**
+**4.4.2 MITM Active — how the attack alters behavior**
 
 Once the malicious camera becomes an in-path device, it selectively intercepts the HMI ↔ PLC exchange and performs two coordinated actions each time an operator changes the takeoff lights. 
 
@@ -403,7 +419,7 @@ Now the IoT camera's man in the mid attack has delayed the plane take off proced
 
 
 
-#### Step-T12 → T13 — Cascading operational impact and Safety escalation
+#### 4.5 Step-T12 → T13 — Cascading operational impact and Safety escalation
 
 When the MITM Attack has successfully delayed the plane1 take off procedure to withheld the true runway state from the tower HMI, the operational effects cascade quickly from a localized equipment fault to an aviation safety event as shown below:
 
@@ -429,7 +445,7 @@ Finally the  MITM attack did cascading operational impact and cause safety escal
 
 ------
 
-### Defense and Conclusion
+### 5. Defense and Conclusion
 
 ![](2_CaseStudy_MITM_Img/title.png)
 

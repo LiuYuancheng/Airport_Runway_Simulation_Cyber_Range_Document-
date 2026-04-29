@@ -2,6 +2,8 @@
 
 ### [ MITM Attack on PLC–HMI  IEC 60870-5-104 OT Control Channel ]
 
+**us English** | [cn 中文](2_CaseStudy_MITM_CN.md)
+
 ![](2_CaseStudy_MITM_Img/logo_mid.png)
 
 The modern airports rely heavily on integrated OT, IT, and IoT systems to ensure Air Traffic Control (ATC) safe and efficient runway operations. These systems have also become potential targets for cyberattacks. In this case study, I will use the [**Mini OT Aviation CAT-II Airport Runway Lights Management Simulation System**](https://www.linkedin.com/pulse/aviation-runway-lights-management-simulation-system-yuancheng-liu-5rzhc) (v_0.2.1) to demonstrate how a malicious red-team-actor could exploit misconfigurations and weaknesses in the cyber range's PLC-HMI IEC 60870-5-104 control channel through a **Man-in-the-Middle (MITM) cyber attack**. 
@@ -25,6 +27,7 @@ This case study contents following 5 sections:
 # Created:     2025/09/10
 # Version:     v_0.2.1
 # Copyright:   Copyright (c) 2025 Liu Yuancheng
+# License:     GNU General Public License V3
 ```
 
 **Table of Contents** 
@@ -33,7 +36,7 @@ This case study contents following 5 sections:
 
 ------
 
-### Introduction
+### 1. Introduction
 
 This cyberattack case study demonstrates how multiple attack techniques can be combined to manipulate the control data flow channel between the Runway Light and Indicator Control HMI in the airport tower and a PLC responsible for controlling runway take off holding lights. By exploiting these weaknesses, the attacker is able to cause a **denial or delay of aircraft landing operations**, directly impacting air traffic control services. The case study will cover six types of cyber attack vector including:
 
@@ -46,7 +49,7 @@ This cyberattack case study demonstrates how multiple attack techniques can be c
 
 The entire case study and demonstration are conducted on the latest version of Mini OT Aviation CAT-II Airport Runway Lights Management Simulation System, which specifically designed for research, training, and cyber range exercises. All attack scenarios and techniques presented here are strictly for educational purposes, supporting IT/OT/IoT cybersecurity training and ICS-focused courses at different levels.
 
-#### Introduction of the Aviation Cyber Range
+#### 1.1 Introduction of the Aviation Cyber Range
 
 The **Mini OT Aviation CAT-II Airport Runway Lights Management Simulation System** is a compact cyber-range platform developed to simulate the **Four** different levels OT environment of a Category II airport precision instrument runway lighting control system as shown in the below system structure diagram:
 
@@ -65,7 +68,7 @@ Currently the cyber range is update to version v_0.2.1 for more introduction, pl
 
 
 
-#### Demo System Environment Configuration
+#### 1.2 Demo System Environment Configuration
 
 In real-world airports, IT and OT infrastructures are robust, isolated, and designed to resist most currently known cyberattacks. To create a practical training environment for this case study, we deliberately introduced hypothetical weak points and misconfigurations into our cyber range platform. These assumptions allow us to explore how an attacker might exploit vulnerabilities in a less-protected system, without suggesting that such flaws exist in operational airport networks.
 
@@ -87,7 +90,7 @@ A critical network access design rule in this simulation is that **no individual
 
 
 
-#### Case Study Scenario Misconfiguration Hypotheses
+#### 1.3 Case Study Scenario Misconfiguration Hypotheses
 
 Based on the previous environment introduction, we understand there is no way for the red  team attacker to access any part of the OT network in real time. Instead, the attacker must rely on a **careless maintenance engineer** and his compromised laptop to bridge the gap. This creates a realistic insider-like threat vector that highlights the risks of poor endpoint hygiene.
 
@@ -108,7 +111,7 @@ These hypotheses, while unrealistic for real-world aviation systems, provide a *
 
 ------
 
-### Case Study Attack Scenario and Path
+### 2. Case Study Attack Scenario and Path
 
 The diagram below shows the simulated attack path used in this case study. It shows how an attacker — starting from a compromised maintenance laptop and a tampered IoT camera — establishes a Man-in-the-Middle (MITM) on the **PLC ↔ HMI IEC-104 control channel** to modify the runway holding-light commands data ASDU section, causing a takeoff delay and forcing another inbound aircraft to loiter in the holding pattern until a fuel-low alarm is raised.
 
@@ -138,7 +141,7 @@ The attack path demonstrates how a blended attack — combining endpoint comprom
 
 ------
 
-### Cyber Range Warning & Alert System
+### 3. Cyber Range Warning & Alert System
 
 Before I walk through the attack demo, it’s also important to understand the **safety protection mechanisms** built into the cyber range. These mechanisms simulates the real-world Tower ATC safeguards so you can see why the attacker must perform specific reconnaissance and bypass actions to remain covert.
 

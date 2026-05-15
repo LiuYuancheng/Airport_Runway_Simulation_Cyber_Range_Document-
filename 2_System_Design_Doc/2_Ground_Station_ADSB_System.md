@@ -27,23 +27,23 @@ This article is organized into three main sections:
 [TOC]
 
 - [Implement Ground Station ADS-B Controller Function for Aviation Cyber Range](#implement-ground-station-ads-b-controller-function-for-aviation-cyber-range)
-    + [Project Introduction](#project-introduction)
-      - [Technical Implementation Introduction](#technical-implementation-introduction)
-    + [Background Knowledge of ADS-B](#background-knowledge-of-ads-b)
-      - [ADS-B Key Feature Over View](#ads-b-key-feature-over-view)
-      - [ADS-B Data Simulated in the Aviation Cyber Range](#ads-b-data-simulated-in-the-aviation-cyber-range)
-    + [Ground Station ADS-B Controller Design](#ground-station-ads-b-controller-design)
-      - [Google Weather Info Fetcher Module](#google-weather-info-fetcher-module)
-      - [Aviation Physical World Simulator](#aviation-physical-world-simulator)
-      - [Ground Station ADS-B Controller (PLC)](#ground-station-ads-b-controller--plc-)
-      - [Airport Tower HMI ADS-B Display Panels](#airport-tower-hmi-ads-b-display-panels)
-    + [Ground Station ADS-B System Workflow](#ground-station-ads-b-system-workflow)
-      - [Ground Station ADS-B Out Workflow](#ground-station-ads-b-out-workflow)
-      - [Ground Station ADS-B In Workflow](#ground-station-ads-b-in-workflow)
-    + [User Interface Display of ADS-B Information](#user-interface-display-of-ads-b-information)
-      - [Physical World Simulator ADS-B Display](#physical-world-simulator-ads-b-display)
-      - [Tower ATC HMI ADS-B Information Display](#tower-atc-hmi-ads-b-information-display)
-    + [Conclusion and Reference](#conclusion-and-reference)
+    + [1. Project Introduction](#1-project-introduction)
+      - [1.1 Technical Implementation Introduction](#11-technical-implementation-introduction)
+    + [2. Background Knowledge of ADS-B](#2-background-knowledge-of-ads-b)
+      - [2.1 ADS-B Key Feature Over View](#21-ads-b-key-feature-over-view)
+      - [2.2 ADS-B Data Simulated in the Aviation Cyber Range](#22-ads-b-data-simulated-in-the-aviation-cyber-range)
+    + [3. Ground Station ADS-B Controller Design](#3-ground-station-ads-b-controller-design)
+      - [3.1 Google Weather Info Fetcher Module](#31-google-weather-info-fetcher-module)
+      - [3.2 Aviation Physical World Simulator](#32-aviation-physical-world-simulator)
+      - [3.3 Ground Station ADS-B Controller (PLC)](#33-ground-station-ads-b-controller--plc-)
+      - [3.4 Airport Tower HMI ADS-B Display Panels](#34-airport-tower-hmi-ads-b-display-panels)
+    + [4. Ground Station ADS-B System Workflow](#4-ground-station-ads-b-system-workflow)
+      - [4.1 Ground Station ADS-B Out Workflow](#41-ground-station-ads-b-out-workflow)
+      - [4.2 Ground Station ADS-B In Workflow](#42-ground-station-ads-b-in-workflow)
+    + [5. User Interface Display of ADS-B Information](#5-user-interface-display-of-ads-b-information)
+      - [5.1 Physical World Simulator ADS-B Display](#51-physical-world-simulator-ads-b-display)
+      - [5.2 Tower ATC HMI ADS-B Information Display](#52-tower-atc-hmi-ads-b-information-display)
+    + [6. Conclusion and Reference](#6-conclusion-and-reference)
 
 ------
 
@@ -79,7 +79,7 @@ These implementation choices ensure that the aviation cyber range simulates not 
 
 ------
 
-### Background Knowledge of ADS-B 
+### 2. Background Knowledge of ADS-B 
 
 Automatic Dependent Surveillance–Broadcast (ADS-B) is a core surveillance technology used in modern aviation to enhance air traffic monitoring, situational awareness, and operational efficiency. Extensive documentation and learning resources are publicly available, such as the [FAA ADS-B manuals and educational materials]( https://www.faa.gov/about/office_org/headquarters_offices/avs/offices/afx/afs/afs400/afs410/ads-b), as well as [introductory videos]( https://youtu.be/F-v54MlxMIo?si=ggWBUzQIJTq8Wagq) explaining system concepts and operational use. The main connection diagram is shown below:
 
@@ -87,23 +87,23 @@ Automatic Dependent Surveillance–Broadcast (ADS-B) is a core surveillance tech
 
 Rather than duplicating those materials, this section focuses on summarizing the key features of ADS-B and clearly defining the subset of ADS-B information and behavior simulated in the aviation cyber range.
 
-#### ADS-B Key Feature Over View
+#### 2.1 ADS-B Key Feature Over View
 
 ADS-B (Automatic Dependent Surveillance–Broadcast) is modern aviation tech where aircraft use GPS to automatically broadcast their precise location, speed, and altitude, replacing or supplementing radar for Air Traffic Control (ATC) and other planes. It's "Automatic" (no pilot input), "Dependent" (on GPS), "Surveillance" (tracks aircraft), and "Broadcast" (sends data out). Key parts are **ADS-B Out** (transmitting) and **ADS-B In** (receiving traffic/weather info in the cockpit), enhancing safety, capacity, and efficiency globally. 
 
-**How ADS-B Works:**
+**2.1.1 How ADS-B Works:**
 
 - **GPS-based:** Aircraft get precise position from satellite navigation.
 - **Broadcasts Data:** Transmits position, altitude, speed, and ID via 1090 MHz or 978 MHz frequencies.
 - **Ground & Air Reception:** Ground stations and other aircraft receive these signals.
 - **No Interrogation:** Unlike radar, it doesn't need a signal from the ground to trigger a response. 
 
-**Key Components** : 
+**2.1.2 Key Components** : 
 
 - **ADS-B Out** : Refers to the transmission of aircraft state data from the aircraft to ground stations and other aircraft. ADS-B Out is mandatory in many controlled airspaces and forms the backbone of modern air traffic surveillance.
 - **ADS-B In** : Refers to the reception of traffic and weather information by the aircraft, typically displayed in the cockpit, tower HMI to improve pilot and tower ATC officer situational awareness.
 
-**Benefits of ADS-B** : 
+**2.1.3 Benefits of ADS-B** : 
 
 - **Better Safety:** More accurate and frequent position updates reduce the risk of mid-air collisions.
 - **Increased Capacity:** Precise tracking allows aircraft to safely operate closer together, improving airspace utilization.
@@ -120,11 +120,11 @@ For the standard ADS-B message frame is 112 bits long and consists of five main 
 
 The detailed message please refer to this link : https://mode-s.org/1090mhz/content/ads-b/1-basics.html 
 
-#### ADS-B Data Simulated in the Aviation Cyber Range
+#### 2.2 ADS-B Data Simulated in the Aviation Cyber Range
 
 In the aviation cyber range environment, only a selected subset of ADS-B data and behaviors is implemented. The goal is to model essential operational information flows rather than fully replicate certified avionics systems.
 
-**Simulated ADS-B Out Data (Aircraft → Ground Station / Other Aircraft)**
+**2.2.1 Simulated ADS-B Out Data (Aircraft → Ground Station / Other Aircraft)**
 
 The following aircraft state information is broadcast by simulated aircraft:
 
@@ -140,7 +140,7 @@ The following aircraft state information is broadcast by simulated aircraft:
 | 7     | **Airspeed**                   | The speed of the aircraft relative to the surrounding air mass. |
 | 8     | **Fuel State**                 | The remaining fuel quantity of the aircraft, expressed as current fuel capacity and percentage of total fuel remaining |
 
-**Simulated ADS-B In / ACARS-Like Data (Ground Station → Aircraft)**
+**2.2.2 Simulated ADS-B In / ACARS-Like Data (Ground Station → Aircraft)**
 
 The ground station aggregates airport operational and environmental data and broadcasts it to nearby aircraft, conceptually similar to ADS-B In and ACARS information services.
 
@@ -171,7 +171,7 @@ Airport Weather Information
 
 ------
 
-### Ground Station ADS-B Controller Design
+### 3. Ground Station ADS-B Controller Design
 
 The Ground Station ADS-B Controller is the central coordination component of the aviation cyber range, responsible for integrating airspace and ground aircraft surveillance data, airport operational status, and environmental sensor information. It bridges the physical-world simulation layer, the ADS-B communication layer, and the tower ATC HMI, enabling realistic air–ground information exchange while remaining suitable for digital experimentation and cybersecurity analysis.
 
@@ -181,11 +181,11 @@ The figure below shows the end-to-end workflow of the simulated ground station A
 
 The ground station ADS-B system in the cyber range consists of four main modules, each representing a distinct functional domain commonly found in real-world airport infrastructure.
 
-#### Google Weather Info Fetcher Module
+#### 3.1 Google Weather Info Fetcher Module
 
 This module periodically connects to the `Google Weather` service to retrieve real-time meteorological data based on the airport’s configured geographic location (city). The fetched data serves as the external environmental input for the cyber range and is forwarded to the aviation physical world simulator for sensor-level abstraction.
 
-#### Aviation Physical World Simulator
+#### 3.2 Aviation Physical World Simulator
 
 The physical world simulator emulates the airport environment and surrounding airspace, including:
 
@@ -198,7 +198,7 @@ The physical world simulator emulates the airport environment and surrounding ai
 
 This module converts external weather data and aircraft state changes into sensor-like readings, providing realistic inputs to the ADS-B controller without relying on physical hardware.
 
-#### Ground Station ADS-B Controller (PLC)
+#### 3.3 Ground Station ADS-B Controller (PLC)
 
 The Ground Station ADS-B Controller represents the OT control logic layer of the system. It is implemented using the Python IEC 62541 OPC-UA-TCP Virtual PLC Simulator framework : https://www.linkedin.com/pulse/python-virtual-plc-simulator-iec-62541-opc-ua-tcp-protocol-liu-pm1pc, The controller performs the following core functions:
 
@@ -209,7 +209,7 @@ The Ground Station ADS-B Controller represents the OT control logic layer of the
 - Publishes real-time information to the tower ATC HMI
 - Sends airport ADS-B information back to the ADS-B antenna for broadcast
 
-#### Airport Tower HMI ADS-B Display Panels
+#### 3.4 Airport Tower HMI ADS-B Display Panels
 
 The Airport Tower ATC HMI retrieves all ADS-B and weather information from the ADS-B controller via OPC UA. After decoding and formatting the data, the HMI presents information across three primary display panels:
 
@@ -221,13 +221,13 @@ The Airport Tower ATC HMI retrieves all ADS-B and weather information from the A
 
 ------
 
-### Ground Station ADS-B System Workflow 
+### 4. Ground Station ADS-B System Workflow 
 
 The detailed system work flow is marked with different steps in the below diagram: 
 
 ![](2_Ground_Station_ADSB_System/s_07.png)
 
-#### Ground Station ADS-B Out Workflow
+#### 4.1 Ground Station ADS-B Out Workflow
 
 The simulated ADS-B Out workflow `(Aircraft → Ground Station → ATC HMI)` focuses on aircraft surveillance data flowing from aircraft to the ground station and onward to the ATC HMI. The process consists of the following steps:
 
@@ -239,7 +239,7 @@ The simulated ADS-B Out workflow `(Aircraft → Ground Station → ATC HMI)` foc
 
 - **Step 04 – Display ADS-B Information on ATC HMI** : The tower ATC HMI connect to the controller with OPC-UA client, decodes the aircraft ADS-B information into human-readable form, and visualizes it on the radar display and aircraft information panels.
 
-#### Ground Station ADS-B In Workflow
+#### 4.2 Ground Station ADS-B In Workflow
 
 The simulated ADS-B In workflow `(Weather & Airport Information → Aircraft)` models how airport operational and environmental information is collected, processed, and broadcast to aircraft operating within the controlled airspace. The process consists of the following steps:
 
@@ -261,14 +261,14 @@ The simulated ADS-B In workflow `(Weather & Airport Information → Aircraft)` m
 
 ------
 
-### User Interface Display of ADS-B Information
+### 5. User Interface Display of ADS-B Information
 
 To support intuitive observation and analysis of ADS-B data flows in the aviation cyber range for users to trace ADS-B information from data source → controller processing → operational visualization, the system provides two complementary user interface layers:
 
 - **Physical World Simulator ADS-B Display** – focuses on raw data generation, sensor-level behavior, and message formation.
 - **Tower ATC HMI ADS-B Display** – focuses on operational situational awareness, traffic monitoring, and decision support, similar to a real air traffic control environment.
 
-#### Physical World Simulator ADS-B Display
+#### 5.1 Physical World Simulator ADS-B Display
 
 Within the aviation physical world simulator, ADS-B–related information is visualized under the “Weather and ADS-B” operational display notebook, as shown in Figure below.
 
@@ -276,40 +276,40 @@ Within the aviation physical world simulator, ADS-B–related information is vis
 
 The display consists of two part :
 
-**Real-Time Weather Information Pane**l
+**5.1.1 Real-Time Weather Information Pane**l
 
 This panel shows the raw real-time weather data retrieved from the Google Weather Information Fetcher Module. The data is presented before being transformed into sensor readings or ADS-B–compatible parameters, making it easier to validate external data sources and observe environmental changes.
 
 - Displayed information typically includes: `Surface wind direction and speed`, `Visibility and sky condition`, `Air temperature` , `Altimeter pressure` and `Precipitation indicators`. 
 
-**ADS-B Message Display Panel**
+**5.1.2 ADS-B Message Display Panel**
 
 The ADS-B Message Display Panel provides a direct view of ADS-B message content exchanged within the simulated environment and is divided into two logical sections:
 
 - `ADS-B Out Section`: Displays simulated aircraft-generated ADS-B Out messages, reflecting aircraft state information such as position, altitude, speed, heading, and operational status.
 - `ADS-B In Section` : Displays weather and airport ADS-B messages generated by the Ground Station ADS-B Controller and prepared for broadcast to aircraft.
 
-#### Tower ATC HMI ADS-B Information Display
+#### 5.2 Tower ATC HMI ADS-B Information Display
 
 The Tower ATC control HMI represents the operator-facing interface of the aviation cyber range. It is implemented following the visual and interaction design principles of the **[Retro-ADSB-Radar](https://github.com/nicespoon/retro-adsb-radar)** project, combining classic radar-style visualization with modern data panels. By selecting the **Radar and ATC Monitoring** tab, the operator is presented with three primary ADS-B information panels. (As shown below)
 
 ![](2_Ground_Station_ADSB_System/s_10.png)
 
-**Radar ADS-B Scope Display Panel**
+**5.2.1 Radar ADS-B Scope Display Panel**
 
 The Radar ADS-B Scope provides a radar-style visualization of the controlled airspace, overlaying real-time aircraft markers on an airport radar background. 
 
 - Each aircraft marker represents: `Aircraft position (GNSS-based)`, `Course Over Ground (COG)` and `Relative speed and movement direction`. 
 - This panel serves as the primary situational awareness tool for monitoring traffic flow, separation, and airspace occupancy.
 
-**Aircraft ADS-B Information Panel**
+**5.2.2 Aircraft ADS-B Information Panel**
 
 The Aircraft ADS-B Information Panel presents a list-based and detail-oriented view of ADS-B data received from the Ground Station ADS-B Controller via OPC UA.
 
 - Typical information displayed includes: `Aircraft identifier`, `Flight pattern ID`, `Current ATC operational state`, `Altitude`, `heading`, `airspeed`, `ground speed` , `Fuel state` and `other aircraft-specific parameters`. 
 - This panel complements the radar scope by providing precise numerical and state-based information for each aircraft
 
-**Airport Weather ADS-B Display Panel**
+**5.2.3 Airport Weather ADS-B Display Panel**
 
 The Airport Weather ADS-B Display Panel shows processed airport weather and operational information broadcast by the ground station.
 
@@ -318,7 +318,7 @@ The Airport Weather ADS-B Display Panel shows processed airport weather and oper
 
 ------
 
-### Conclusion and Reference 
+### 6. Conclusion and Reference 
 
 ![](2_Ground_Station_ADSB_System/title.png)
 

@@ -1,5 +1,7 @@
 # Implement Ground Station ADS-B Controller Function for Aviation Cyber Range
 
+**us English** | [cn 中文](2_Ground_Station_ADSB_System_CN.md)
+
 **Project Design Purpose** : The primary objective of this project is to simulate parts of the core functional components of an aviation ADS-B (Automatic Dependent Surveillance–Broadcast) system within the [Mini OT Aviation CAT-II Airport Runway Simulation Cyber Range](https://www.linkedin.com/pulse/aviation-runway-lights-management-simulation-system-yuancheng-liu-5rzhc) (version : `v_0.2.2`). Rather than replicating a full operational ADS-B infrastructure, the project focuses on modeling the airport ADS-B ground station’s antenna and controller's function to support the OT training, experimentation, and security-oriented analysis.
 
 This article is organized into three main sections:
@@ -45,7 +47,7 @@ This article is organized into three main sections:
 
 ------
 
-### Project Introduction
+### 1. Project Introduction
 
 The **Automatic Dependent Surveillance–Broadcast (ADS-B)** system represents a cornerstone of modern air traffic surveillance. Unlike traditional secondary surveillance radar (SSR), which relies on ground-based interrogation, ADS-B is automatic (requiring no external stimulus), dependent on high-precision Global Navigation Satellite System (GNSS) data for positioning, and broadcast-based. This architecture allows aircraft to periodically transmit their state vector—including identity, altitude, velocity, and precise coordinates—to both ground stations and other nearby aircraft, creating a shared, real-time tactical picture of the airspace.
 
@@ -54,14 +56,14 @@ In the development of [Mini OT Aviation CAT-II Airport Runway Simulation Cyber R
 ![](2_Ground_Station_ADSB_System/s_04.png)
 
 ```
-Original  image source link : https://www.sportys.com/blog/ads-b-101-what-you-need-know/?srsltid=AfmBOorXll9byFukKBcTwg5EilCH3MslsuXFGzUCiaYz9Hbk3wRUY4Kb
+Original image source link : https://www.sportys.com/blog/ads-b-101-what-you-need-know/?srsltid=AfmBOorXll9byFukKBcTwg5EilCH3MslsuXFGzUCiaYz9Hbk3wRUY4Kb
 ```
 
 The simulated ground station automatically receives ADS-B messages broadcast by cyber range's aircraft simulator operating in the airport’s surrounding airspace. These data are decoded and processed by the ground station controller to extract mission-critical surveillance information/message. Then this data will be visualized on a airport tower ATC Human-Machine Interface (HMI) with a radar-style Air Traffic Control (ATC) display. This setup allows the cyber range users to interact with realistic air traffic flows and analyze the integrity of data exchange within a controlled, simulated environment.
 
 In parallel, the project integrates airport weather and environmental sensors' data into the ground station controller. The controller aggregates this information and broadcasts airport status and weather data back to the nearby aircraft, reflecting the bidirectional information exchange commonly found in modern aviation communication systems. 
 
-#### Technical Implementation Introduction 
+#### 1.1 Technical Implementation Introduction 
 
 The core logic of the Ground Station ADS-B Controller is implemented using the project [Python Virtual IEC 62541 OPC-UA-TCP PLC Simulator](https://www.linkedin.com/pulse/python-virtual-plc-simulator-iec-62541-opc-ua-tcp-protocol-liu-pm1pc). In this implementation, the OPC UA protocol is used to simulate the communication channel between the ADS-B ground station controller and the airport tower ATC HMI, reflecting how modern airport subsystems exchange operational data through standardized industrial protocols. 
 

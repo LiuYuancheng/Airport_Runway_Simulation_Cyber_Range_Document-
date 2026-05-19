@@ -12,7 +12,7 @@ The OT attack targeted PLC is shown below:
 
 ![](img/s_01.png)
 
-Attacked Impacted Lights: 
+Attacked Impacted Lights and indicators : 
 
 - Runway-23 extension lights: Power Cut Off 
 - Runway-23 ALS Approach Bar Light: Power Cut Off 
@@ -43,3 +43,21 @@ Disruption of  Plane Landing Progress : When the plane try to land, the pilot fi
 
 In this attack scenario, the attacker will try to inject false PLC command to one of taxi indicator state control PLC to delay the plane take off progress 
 
+![](img/s_06.png)
+
+Attacked Impacted Lights and indicators : 
+
+- Taxi way center guide light : state hold
+- Runway-23 taxi way entrance 02 clearance indicator: blocked
+
+When the attacker injected false data to the PLC `CI-PLC` and `RW23-S-PLC` , In the physical world people will see the abnormal light state alert as shown below: 
+
+![](img/s_07.png)
+
+In the Tower control HMI the ATC operator can observe the light state abnormal from the light dashboard as shown below:
+
+![](img/s_08.png)
+
+Delay Plane Landing Progress : As the taxi way center indicator is not green state (clear) , so the pilot will not know which taxi he need to follow and at the same time for the plane alert at the runway entrance, as the entrance indicator is changed to red light (block), the plane will stop and wait at the entrance to wait for the allow guide/permission instruction to enter the take off prepare area, and we can see 2 planes are queuing at the taxi way as shown below, the take off progress is delayed 
+
+![](img/s_09.png)
